@@ -17,6 +17,7 @@ To change them, edit "var DEF=" in index.html, then commit and push.
 
 Formulas
 Usage: current reading - previous reading
+kWh share: home usage / usage of both homes
 Fixed charges: (fixed payment + KVA payment) x (1 + VAT %)
 Usage charges: bill total - fixed charges
 Home pays (50/50): usage charges x kWh share + fixed charges / 2
