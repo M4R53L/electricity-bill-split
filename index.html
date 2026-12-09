@@ -120,10 +120,10 @@ h1,h2,h3{margin:0}
 .result{background:var(--dark);color:var(--dark-ink)}
 .result h2 .n{color:var(--dark-mute)}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pay>div{min-width:0}
+.pay>div{min-width:0;container-type:inline-size}
 .pay .who{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 .pay .a{--hc:var(--da)} .pay .b{--hc:var(--db)}
-.pay .amt{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.035em;margin-top:4px;overflow-wrap:anywhere}
+.pay .amt{font-size:min(44px,17cqi);font-weight:800;line-height:1.05;letter-spacing:-.035em;margin-top:4px;white-space:nowrap}
 .pay .amt small{font-size:.5em;font-weight:700;margin-left:5px;color:var(--dark-mute);letter-spacing:0}
 .pay .sub{font-size:14px;color:var(--dark-mute)}
 .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--dark-line);gap:3px}
@@ -230,7 +230,7 @@ html[lang=he] .field small.he{display:none}
   .home{padding:12px}
   .pay{gap:10px}
   .result h2{margin-bottom:-2px}
-  .pay .amt{font-size:34px}
+  .pay .amt{font-size:min(34px,17cqi)}
   .actions .btn{flex:1 1 100%}
   .addrow{align-items:stretch}
   .segs{width:100%}
