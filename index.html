@@ -5,102 +5,217 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electricity Bill Split</title>
 <meta name="claude:search" content="A calculator that splits one electricity bill between two houses that share a main meter. You enter the previous and current reading of each sub-meter and three amounts from the bill. It shows what each house pays: usage by kWh share, fixed charges half each. It keeps a list of saved bills. Also called a sub-meter bill splitter or shared electricity calculator.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500&family=Rubik:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow column of numbered steps; result card is the visual centre; readings look like meter LCDs. */
-:root{--bg:#f2f5f3;--surface:#fff;--ink:#15201c;--muted:#5b6965;--line:#d3dbd7;--lcd:#e3ead6;--a:#0b6b8a;--b:#a8570a;--accent:#14574a;--on-accent:#fff;--err:#b3261e;--warn:#7d5200;--warn-bg:#fbf0d3;
---sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1514;--surface:#18201e;--ink:#e6eeea;--muted:#9aa9a4;--line:#2c3936;--lcd:#222d22;--a:#5cc0e0;--b:#f0a55a;--accent:#3fae8b;--on-accent:#06110e;--err:#ff8a80;--warn:#f2c35a;--warn-bg:#33290f}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1514;--surface:#18201e;--ink:#e6eeea;--muted:#9aa9a4;--line:#2c3936;--lcd:#222d22;--a:#5cc0e0;--b:#f0a55a;--accent:#3fae8b;--on-accent:#06110e;--err:#ff8a80;--warn:#f2c35a;--warn-bg:#33290f}
+/* One screen: readings, bill amounts, result side by side. Saved bills and the method open in dialogs. */
+:root{
+  --paper:#e9edf2;--surface:#fff;--ink:#1b2430;--muted:#5a6573;--line:#d3d9e1;--lcd:#eef2f8;
+  --a:#2f5bd3;--b:#9a6400;--a-bar:#2f5bd3;--b-bar:#e0a100;
+  --panel:#1b2430;--panel-ink:#f3f5f8;--panel-muted:#a9b3c1;--panel-line:#34415a;--pa:#9db8ff;--pb:#ffc54d;
+  --err:#b3261e;--warn:#7d5200;--warn-bg:#fbf0d3;
+  --sans:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"Chivo Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --paper:#11161c;--surface:#19202a;--ink:#e7ecf2;--muted:#98a3b1;--line:#2c3644;--lcd:#111821;
+  --a:#8eaaff;--b:#f2b63e;--a-bar:#6f8ff0;--b-bar:#e0a100;
+  --panel:#243044;--panel-line:#3a4862;
+  --err:#ff8a80;--warn:#f2c35a;--warn-bg:#33290f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--sans)}
-main{max-width:720px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
-h1,h2{margin:0;text-wrap:balance}
-section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.4 var(--sans)}
 input,button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+h1,h2{margin:0;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:1320px;margin:0 auto;padding:14px 20px;display:flex;flex-direction:column;gap:12px}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.top h1 svg{flex:none}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.top nav{display:flex;gap:8px}
+.link{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;cursor:pointer}
+.link:hover{border-color:var(--muted)}
+.count{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:12.5px;text-align:center}
+
+/* Columns */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr);gap:14px;align-items:stretch}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.col h2{font-size:16px;display:flex;align-items:center;gap:9px}
+.col h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:600}
+.lede{margin:-6px 0 0;color:var(--muted);font-size:13px}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font-size:13.5px;font-weight:500}
+.field small{font-size:12px;color:var(--muted)}
+.field small.he{direction:rtl;text-align:left;unicode-bidi:plaintext}
+.field .msg{font-size:12.5px;color:var(--err)}
+.field .msg:empty{display:none}
+.in{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:var(--surface);font-variant-numeric:tabular-nums;min-height:38px}
+.in.bad{border-color:var(--err)}
+.in::placeholder{color:var(--muted);opacity:.6}
+
+/* Meters */
+.house{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--lcd);border-left:4px solid var(--hc)}
+.house.a{--hc:var(--a-bar)} .house.b{--hc:var(--b-bar)}
+.hhead{display:flex;align-items:center;gap:10px}
+.name{flex:1;min-width:0;border:0;border-bottom:1px dashed transparent;background:transparent;font-weight:600;font-size:16px;padding:1px 0}
+.name:hover,.name:focus{border-bottom-color:var(--muted)}
+.used{font-size:13px;color:var(--muted);white-space:nowrap}
+.used strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.src{font-size:12px;color:var(--muted)}
+.in.lcd{font:500 19px var(--mono);letter-spacing:.03em;text-align:right;background:var(--surface)}
+
+/* Bill */
+.bill{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.bill .wide{grid-column:1/-1}
+
+/* Result panel */
+.result{background:var(--panel);color:var(--panel-ink);border-color:var(--panel)}
+.result .muted,.result .sub,.result .barcap,.result .hint,.result .note{color:var(--panel-muted)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pay>div{min-width:0}
+.pay .who{font-weight:500;font-size:14px;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.pay .who::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--hc);flex:none}
+.pay .a{--hc:var(--pa)} .pay .b{--hc:var(--pb)}
+.pay .amt{font:600 38px/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;margin-top:2px}
+.pay .amt small{font-size:.55em;font-weight:500;margin-left:4px;color:var(--panel-muted)}
+.pay .sub{font-size:13px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel-line);gap:2px}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.bar .a{background:var(--pa)} .bar .b{background:var(--pb)}
+.barcap{display:flex;justify-content:space-between;font-size:12.5px;margin-top:-6px;font-variant-numeric:tabular-nums}
+.hint{margin:0;font-size:14px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:7px;padding:8px 10px;font-size:13px}
+#warns:empty{display:none}
+.calc{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.calc td{padding:6px 0;border-top:1px solid var(--panel-line)}
+.calc td+td{text-align:right;font-weight:500;white-space:nowrap}
+.calc tr:last-child td{font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
+.btn{border:1px solid var(--panel-ink);background:var(--panel-ink);color:var(--panel);border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--panel-ink);border-color:var(--panel-line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.result :focus-visible{outline-color:var(--pb)}
+.note{font-size:13px;color:var(--muted)}
+#status:empty{display:none}
+#status{flex-basis:100%}
+#copybox{width:100%;min-height:96px;border:1px solid var(--panel-line);border-radius:7px;padding:8px;background:transparent;color:var(--panel-ink);font:12.5px/1.4 var(--mono)}
+
+/* Dialogs */
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--surface);color:var(--ink);width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
+dialog::backdrop{background:rgba(17,22,28,.45)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.dhead h2{font-size:17px}
+.dbody{padding:14px 18px 18px}
+.x{border:1px solid var(--line);background:transparent;border-radius:7px;padding:4px 12px;cursor:pointer;font-size:14px}
+.scroll{overflow-x:auto}
+.hist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:520px}
+.hist th,.hist td{padding:7px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.hist th{border-top:0;font-weight:500;color:var(--muted);font-size:13px}
+.hist th:first-child,.hist td:first-child{text-align:left;padding-left:0}
+.hist .ca{color:var(--a)} .hist .cb{color:var(--b)}
+.del{border:1px solid var(--line);background:transparent;border-radius:6px;padding:3px 8px;font-size:12.5px;cursor:pointer}
+.del.sure{border-color:var(--err);color:var(--err)}
+.empty{color:var(--muted);margin:0}
+.how{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.how h3{margin:0 0 4px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.how ol{margin:0;padding-left:18px}
+.how li{margin:3px 0}
+
+/* Laptop and desktop: everything fits in one screen */
+@media (min-width:1001px) and (min-height:600px){
+  body{height:100dvh;overflow:hidden}
+  .app{height:100dvh}
+  .grid{flex:1;min-height:0}
+  .col{overflow:auto}
+}
+@media (max-width:1000px){
+  .grid{grid-template-columns:1fr 1fr}
+  .result{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .app{padding:12px}
+  .grid{grid-template-columns:1fr}
+  .top nav{width:100%}
+  .pay .amt{font-size:30px}
+}
+@media (max-width:340px){.pair,.bill{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main>
+<div class="app">
 
-<style>
-.top h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
-.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
-</style>
 <header class="top">
-  <h1>Electricity Bill Split</h1>
-  <p>One main meter, two houses. Enter both sub-meter readings and three amounts from the bill.</p>
+  <div>
+    <h1><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="var(--b-bar)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>Electricity bill split</h1>
+    <p>One main meter, two homes. Fill in both sub-meters and three amounts from the bill.</p>
+  </div>
+  <nav>
+    <button class="link" id="openBills" type="button">Saved bills<span class="count" id="billCount">0</span></button>
+  </nav>
 </header>
 
-<style>
-.step{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
-.step b{font:600 13px var(--mono);border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted)}
-.step h2{font-size:18px;font-weight:600}
-.houses{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.house{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--hc);min-width:0}
-.house.a{--hc:var(--a)} .house.b{--hc:var(--b)}
-.name{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font-weight:600;font-size:17px;padding:2px 0}
-.field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.field label{font-size:14px;font-weight:500}
-.field small{font-size:12.5px;color:var(--muted)}
-.field small.he{direction:rtl;text-align:left;unicode-bidi:plaintext}
-.field .msg{font-size:13px;color:var(--err);min-height:0}
-.in{width:100%;border:1px solid var(--line);border-radius:6px;padding:9px 10px;background:var(--surface);font-variant-numeric:tabular-nums}
-.in.lcd{background:var(--lcd);font:600 19px var(--mono);letter-spacing:.04em}
-.in.bad{border-color:var(--err)}
-.used{font:500 14px var(--mono);color:var(--muted)}
-.used strong{color:var(--hc);font-weight:600}
-@media (max-width:480px){.houses{grid-template-columns:1fr}}
-</style>
-<section aria-labelledby="s1">
-  <div class="step"><b>1</b><h2 id="s1">Sub-meter readings</h2></div>
-  <div class="houses">
-    <div class="house a">
-      <input class="name" id="nameA" value="House 1" maxlength="24" aria-label="Name of house 1">
-      <div class="field"><label for="prevA">Previous reading (kWh)</label>
+<main class="grid">
+
+<section class="col meters" aria-labelledby="s1">
+  <h2 id="s1"><b>1</b>Sub-meter readings</h2>
+  <p class="lede">Read both meters on the bill's end date.</p>
+  <div class="house a">
+    <div class="hhead"><input class="name" id="nameA" value="Home 1" maxlength="24" aria-label="Name of home 1" title="Click to rename"><span class="used">Used <strong id="usedA">—</strong></span></div>
+    <div class="pair">
+      <div class="field"><label for="prevA">Previous (kWh)</label>
         <input class="in lcd" id="prevA" inputmode="decimal" autocomplete="off" placeholder="0.0">
-        <small id="prevAsrc">Reading on the last bill's end date.</small><div class="msg" id="prevAmsg"></div></div>
-      <div class="field"><label for="curA">Current reading (kWh)</label>
+        <div class="msg" id="prevAmsg"></div></div>
+      <div class="field"><label for="curA">Current (kWh)</label>
         <input class="in lcd" id="curA" inputmode="decimal" autocomplete="off" placeholder="0.0">
-        <small>Read it on this bill's end date.</small><div class="msg" id="curAmsg"></div></div>
-      <div class="used">Used: <strong id="usedA">—</strong></div>
+        <div class="msg" id="curAmsg"></div></div>
     </div>
-    <div class="house b">
-      <input class="name" id="nameB" value="House 2" maxlength="24" aria-label="Name of house 2">
-      <div class="field"><label for="prevB">Previous reading (kWh)</label>
+    <small class="src" id="prevAsrc">Reading on the last bill's end date.</small>
+  </div>
+  <div class="house b">
+    <div class="hhead"><input class="name" id="nameB" value="Home 2" maxlength="24" aria-label="Name of home 2" title="Click to rename"><span class="used">Used <strong id="usedB">—</strong></span></div>
+    <div class="pair">
+      <div class="field"><label for="prevB">Previous (kWh)</label>
         <input class="in lcd" id="prevB" inputmode="decimal" autocomplete="off" placeholder="0.0">
-        <small id="prevBsrc">Reading on the last bill's end date.</small><div class="msg" id="prevBmsg"></div></div>
-      <div class="field"><label for="curB">Current reading (kWh)</label>
+        <div class="msg" id="prevBmsg"></div></div>
+      <div class="field"><label for="curB">Current (kWh)</label>
         <input class="in lcd" id="curB" inputmode="decimal" autocomplete="off" placeholder="0.0">
-        <small>Read it on this bill's end date.</small><div class="msg" id="curBmsg"></div></div>
-      <div class="used">Used: <strong id="usedB">—</strong></div>
+        <div class="msg" id="curBmsg"></div></div>
     </div>
+    <small class="src" id="prevBsrc">Reading on the last bill's end date.</small>
+  </div>
+  <div class="how" aria-labelledby="s5">
+    <h3 id="s5">How the split works</h3>
+    <ol>
+      <li>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). Each home pays half.</li>
+      <li>Usage charges = bill total − fixed charges. Each home pays its share of the kWh used.</li>
+      <li>The sub-meters do not record the hour, so peak and off-peak hours cost the same here.</li>
+    </ol>
   </div>
 </section>
 
-<style>
-.bill{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bill .wide{grid-column:1/-1}
-@media (max-width:480px){.bill{grid-template-columns:1fr}}
-</style>
-<section aria-labelledby="s2">
-  <div class="step"><b>2</b><h2 id="s2">Amounts from the bill</h2></div>
+<section class="col" aria-labelledby="s2">
+  <h2 id="s2"><b>2</b>Amounts from the bill</h2>
   <div class="bill">
     <div class="field wide"><label for="total">Total for the bill period, with VAT (₪)</label>
       <input class="in" id="total" inputmode="decimal" autocomplete="off" placeholder="565.00">
       <small class="he" lang="he">סה"כ כולל מע"מ לתקופת חשבון</small>
-      <small>Use this line, not the final amount to pay. The final amount can include earlier credits or debts.</small>
+      <small>Not the final amount to pay. That one can include earlier credits or debts.</small>
       <div class="msg" id="totalmsg"></div></div>
-    <div class="field"><label for="fixed">Fixed payment, before VAT (₪)</label>
+    <div class="field"><label for="fixed">Fixed payment, no VAT (₪)</label>
       <input class="in" id="fixed" inputmode="decimal" autocomplete="off" placeholder="68.91">
       <small class="he" lang="he">תשלום קבוע</small><div class="msg" id="fixedmsg"></div></div>
-    <div class="field"><label for="kva">Connection-size payment, before VAT (₪)</label>
+    <div class="field"><label for="kva">KVA payment, no VAT (₪)</label>
       <input class="in" id="kva" inputmode="decimal" autocomplete="off" placeholder="12.90">
       <small class="he" lang="he">תשלום בגין הספק (KVA)</small><div class="msg" id="kvamsg"></div></div>
     <div class="field"><label for="endDate">Bill end date</label>
-      <input class="in" id="endDate" type="date"><small>The last day of the bill period.</small><div class="msg" id="endDatemsg"></div></div>
+      <input class="in" id="endDate" type="date"><small>Last day of the bill period.</small><div class="msg" id="endDatemsg"></div></div>
     <div class="field"><label for="vat">VAT (%)</label>
       <input class="in" id="vat" inputmode="decimal" autocomplete="off" value="18">
       <small class="he" lang="he">מע"מ</small><div class="msg" id="vatmsg"></div></div>
@@ -110,36 +225,11 @@ input,button{font:inherit;color:inherit}
   </div>
 </section>
 
-<style>
-.result{border-width:2px;border-color:var(--accent)}
-.pay{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pay>div{min-width:0;border-left:4px solid var(--hc);padding-left:12px}
-.pay .a{--hc:var(--a)} .pay .b{--hc:var(--b)}
-.pay .who{font-weight:600;overflow-wrap:anywhere}
-.pay .amt{font:600 30px/1.15 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pay .sub{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:16px 0 4px}
-.bar i{display:block;height:100%}
-.bar .a{background:var(--a)} .bar .b{background:var(--b)}
-.barcap{display:flex;justify-content:space-between;font:500 13px var(--mono);color:var(--muted)}
-.hint{margin:14px 0 0;color:var(--muted)}
-.warn{margin:14px 0 0;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:14px}
-.calc{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
-.calc td{padding:5px 0;border-top:1px solid var(--line)}
-.calc td+td{text-align:right;font-family:var(--mono)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
-.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:6px;padding:9px 16px;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.note{font-size:13.5px;color:var(--muted)}
-#copybox{width:100%;margin-top:10px;min-height:120px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface);color:var(--ink);font:13px var(--mono)}
-@media (max-width:400px){.pay .amt{font-size:24px}}
-</style>
-<section class="result" aria-labelledby="s3" aria-live="polite">
-  <div class="step"><b>3</b><h2 id="s3">Each house pays</h2></div>
+<section class="col result" aria-labelledby="s3" aria-live="polite">
+  <h2 id="s3"><b>3</b>Each home pays</h2>
   <div class="pay">
-    <div class="a"><div class="who" id="whoA">House 1</div><div class="amt" id="payA">— ₪</div><div class="sub" id="subA">&nbsp;</div></div>
-    <div class="b"><div class="who" id="whoB">House 2</div><div class="amt" id="payB">— ₪</div><div class="sub" id="subB">&nbsp;</div></div>
+    <div class="a"><div class="who" id="whoA">Home 1</div><div class="amt" id="payA">—</div><div class="sub" id="subA">&nbsp;</div></div>
+    <div class="b"><div class="who" id="whoB">Home 2</div><div class="amt" id="payB">—</div><div class="sub" id="subB">&nbsp;</div></div>
   </div>
   <div class="bar" aria-hidden="true"><i class="a" id="barA" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
   <div class="barcap"><span id="capA">—</span><span>share of kWh</span><span id="capB">—</span></div>
@@ -158,43 +248,21 @@ input,button{font:inherit;color:inherit}
   <textarea id="copybox" hidden readonly aria-label="Result text to copy"></textarea>
 </section>
 
-<style>
-.scroll{overflow-x:auto}
-.hist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:520px}
-.hist th,.hist td{padding:7px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-.hist th{border-top:0;font-weight:600;color:var(--muted);font-size:13px}
-.hist th:first-child,.hist td:first-child{text-align:left;padding-left:0}
-.hist td{font-family:var(--mono)}
-.hist .ca{color:var(--a)} .hist .cb{color:var(--b)}
-.del{border:1px solid var(--line);background:transparent;border-radius:5px;padding:3px 8px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
-.del.sure{border-color:var(--err);color:var(--err)}
-.empty{color:var(--muted);margin:0}
-</style>
-<section aria-labelledby="s4">
-  <div class="step"><b>4</b><h2 id="s4">Saved bills</h2></div>
-  <p class="note" id="where" style="margin:-6px 0 12px">Saved on this device only.</p>
-  <p class="empty" id="empty">No saved bills yet. A saved bill fills in the previous readings next time.</p>
-  <div class="scroll"><table class="hist" id="hist" hidden><thead><tr>
-    <th>Bill to</th><th id="hA1">House 1 kWh</th><th id="hA2">House 1 ₪</th><th id="hB1">House 2 kWh</th><th id="hB2">House 2 ₪</th><th>Total ₪</th><th></th>
-  </tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-
-<style>
-.how ol{margin:0;padding-left:20px;color:var(--muted);max-width:62ch}
-.how li{margin:4px 0}
-</style>
-<section class="how" aria-labelledby="s5">
-  <div class="step"><h2 id="s5">How the split works</h2></div>
-  <ol>
-    <li>Usage of a house = current reading − previous reading.</li>
-    <li>kWh share of a house = its usage ÷ the usage of both houses.</li>
-    <li>Fixed charges = (fixed payment + connection-size payment) × (1 + VAT). Each house pays half.</li>
-    <li>Usage charges = bill total − fixed charges. Each house pays its kWh share.</li>
-    <li>The sub-meters do not record the hour. Peak and off-peak hours cost the same in this split.</li>
-  </ol>
-</section>
-
 </main>
+</div>
+
+<dialog id="billsDlg" aria-labelledby="s4">
+  <div class="dhead"><h2 id="s4">Saved bills</h2><button class="x" type="button" data-close>Close</button></div>
+  <div class="dbody">
+    <p class="note" id="where" style="margin:0 0 12px">Saved on this device only.</p>
+    <p class="empty" id="empty">No saved bills yet. A saved bill fills in the previous readings next time.</p>
+    <div class="scroll"><table class="hist" id="hist" hidden><thead><tr>
+      <th>Bill to</th><th id="hA1">Home 1 kWh</th><th id="hA2">Home 1 ₪</th><th id="hB1">Home 2 kWh</th><th id="hB2">Home 2 ₪</th><th>Total ₪</th><th></th>
+    </tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</dialog>
+
+
 <script>
 (function(){
 "use strict";
@@ -264,7 +332,7 @@ function render(){
   $("usedB").textContent=r.useB===undefined?"—":fmtKwh(r.useB)+" kWh";
   var w=$("warns");w.textContent="";
   if(r.ok){
-    $("payA").textContent=fmtMoney(r.payA)+" ₪";$("payB").textContent=fmtMoney(r.payB)+" ₪";
+    setAmt("payA",r.payA);setAmt("payB",r.payB);
     $("subA").textContent=fmtKwh(r.useA)+" kWh · "+pct(r.shareA);$("subB").textContent=fmtKwh(r.useB)+" kWh · "+pct(r.shareB);
     $("barA").style.width=(r.shareA*100)+"%";$("barB").style.width=(r.shareB*100)+"%";
     $("capA").textContent=pct(r.shareA);$("capB").textContent=pct(r.shareB);
@@ -272,7 +340,7 @@ function render(){
     $("calc").hidden=false;$("hint").hidden=true;
     r.warn.forEach(function(t){var d=document.createElement("div");d.className="warn";d.textContent=t;w.appendChild(d)});
   }else{
-    $("payA").textContent="— ₪";$("payB").textContent="— ₪";$("subA").textContent=" ";$("subB").textContent=" ";
+    $("payA").textContent="—";$("payB").textContent="—";$("subA").textContent=" ";$("subB").textContent=" ";
     $("barA").style.width="0";$("barB").style.width="0";$("capA").textContent="—";$("capB").textContent="—";
     $("calc").hidden=true;$("hint").hidden=false;
     $("hint").textContent=Object.keys(r.err).length?"Fix the fields marked in red.":"Still needed: "+r.missing.join(", ")+".";
@@ -294,8 +362,11 @@ function prefill(){
   render();
 }
 
+function setAmt(id,n){var el=$(id),u=document.createElement("small");el.textContent=fmtMoney(n);u.textContent="₪";el.appendChild(u)}
+
 function renderBills(){
   var s=sorted(),tb=$("rows");tb.textContent="";
+  $("billCount").textContent=String(s.length);
   $("hist").hidden=!s.length;$("empty").hidden=!!s.length;
   s.forEach(function(b){
     var tr=document.createElement("tr");
@@ -374,6 +445,10 @@ $("endDate").addEventListener("input",function(){$("endDatemsg").textContent="";
 });
 $("save").addEventListener("click",saveBill);
 $("copy").addEventListener("click",copyText);
+$("openBills").addEventListener("click",function(){$("billsDlg").showModal()});
+Array.prototype.forEach.call(document.querySelectorAll("dialog"),function(d){
+  d.addEventListener("click",function(e){if(e.target===d||e.target.hasAttribute("data-close"))d.close()});
+});
 
 var lc=lsGet(LS_C);if(lc&&typeof lc==="object")config=Object.assign({},DEF,lc);
 var lb=lsGet(LS_B);if(Array.isArray(lb))bills=lb;
