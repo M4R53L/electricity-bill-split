@@ -9,7 +9,7 @@
 <meta name="claude:search" content="A calculator that splits one electricity bill between two houses that share a main meter. You enter the previous and current reading of each sub-meter and three amounts from the bill. It shows what each house pays: usage by kWh share, fixed charges half each. It keeps a list of saved bills. Also called a sub-meter bill splitter or shared electricity calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800&display=swap">
 <style>
 /* System adapted from the Wise DESIGN.md (awesome-design-md): sage canvas, white 24px cards with no
    borders, ink-bordered inputs, pill buttons, one accent kept for the main action, a polarity-flipped
@@ -21,7 +21,7 @@
   --dark:#11140f;--dark-ink:#f3f5ef;--dark-mute:#a9b0a4;--dark-line:#2c3229;--da:#5fd0d8;--db:#ff7aa6;
   --err:#c62828;--warn-bg:#fff4cc;--warn-ink:#5a4300;
   --r-card:24px;--r-in:12px;--r-pill:999px;
-  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+  --sans:"Manrope","Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
   --canvas:#0f110e;--card:#1a1d18;--ink:#eef1ea;--body:#c3c9bd;--mute:#949b8f;--hair:#30352d;--field:#141712;
   --a:#5fd0d8;--b:#ff7aa6;--a-soft:#15302f;--b-soft:#3a1824;
@@ -162,7 +162,7 @@ h1,h2,h3{margin:0}
 .peek .go{min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
 
 /* Saved bills dialog */
-dialog{border:0;border-radius:var(--r-card);padding:0;background:var(--card);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px rgba(17,20,15,.3)}
+dialog{border:0;border-radius:var(--r-card);padding:0;background:var(--card);color:var(--ink);width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px rgba(17,20,15,.3)}
 dialog::backdrop{background:rgba(17,20,15,.5)}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 10px;position:sticky;top:0;background:var(--card);z-index:1}
 .dhead h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
@@ -177,6 +177,24 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 .hist .ca{color:var(--a);font-weight:700} .hist .cb{color:var(--b);font-weight:700}
 .del{min-height:36px;border:0;background:var(--field);border-radius:var(--r-pill);padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
 .del.sure{background:var(--err);color:#fff}
+
+/* Hebrew: right to left. Numbers stay left to right */
+html[lang=he] .field small.he{display:none}
+[dir=rtl] .amt,[dir=rtl] .sub{text-align:right}
+[dir=rtl] .sub,[dir=rtl] .used strong,[dir=rtl] .peek b,[dir=rtl] .calc td+td,[dir=rtl] .hist td:not(:first-child):not(:last-child){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .peek b{text-align:right}
+[dir=rtl] .calc td+td{text-align:left}
+[dir=rtl] .hist th,[dir=rtl] .hist td{text-align:left}
+[dir=rtl] .hist th:first-child,[dir=rtl] .hist td:first-child{text-align:right;padding-left:8px;padding-right:0}
+[dir=rtl] .seg legend{float:right}
+#lang{margin-inline-start:auto}
+.top{column-gap:10px}
+.top>div:first-child{margin-inline-end:10px}
+.dbody{overflow-x:auto}
+.hist th{white-space:normal}
+[dir=rtl] .how ol{padding-left:0;padding-right:20px}
+[dir=rtl] .peek{padding:10px 16px 10px 10px}
+[dir=rtl] .del.view{margin-right:0;margin-left:6px}
 
 /* Laptop and desktop: everything on one screen */
 @media (min-width:1001px) and (min-height:620px){
@@ -203,8 +221,10 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
   .app{padding:16px 12px 104px;gap:12px}
   .top h1{font-size:23px}
   .top p{font-size:14px}
+  .top>div:first-child{flex:1;min-width:0}
+  #lang{min-height:44px;padding:0 14px;flex:none;align-self:flex-start}
   .tools{width:100%}
-  .tools .btn{flex:1;padding:0 12px}
+  .tools .btn{flex:1;padding:0 10px;font-size:14px;white-space:nowrap}
   .grid{grid-template-columns:1fr;gap:12px}
   .card{padding:18px 14px;border-radius:20px}
   .home{padding:12px}
@@ -218,6 +238,7 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
   .hist,.hist tbody,.hist tr,.hist td{display:block;width:100%}
   .hist tr{padding:12px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
   .hist td{border:0;padding:0;text-align:left;white-space:normal}
+  [dir=rtl] .hist td,[dir=rtl] .hist td:first-child{text-align:right;padding:0}
   .hist td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}
   .hist td:first-child{grid-column:1/-1;font-size:16px}
   .hist td:last-child{grid-column:1/-1}
@@ -233,72 +254,73 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 
 <header class="top">
   <div>
-    <h1>Electricity bill split for two homes</h1>
+    <h1 data-t>Electricity bill split for two homes</h1>
   </div>
+  <button class="btn soft" id="lang" type="button" lang="he">עברית</button>
   <div class="tools">
-    <button class="btn soft" id="openHow" type="button">How it works</button>
-    <button class="btn soft" id="openBills" type="button">Saved bills <span class="count" id="billCount">0</span></button>
+    <button class="btn soft" id="openHow" type="button" data-t>How it works</button>
+    <button class="btn soft" id="openBills" type="button"><span data-t>Saved bills</span> <span class="count" id="billCount">0</span></button>
   </div>
 </header>
 
 <main class="grid">
 
 <section class="card" aria-labelledby="s1">
-  <h2 id="s1"><span class="n">1</span>Sub-meter readings</h2>
+  <h2 id="s1"><span class="n">1</span><span data-t>Sub-meter readings</span></h2>
   <div class="home a">
-    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameA" value="Home 1" maxlength="24" aria-label="Name of home 1" title="Rename"><span class="used">Used <strong id="usedA">—</strong></span></div>
+    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameA" value="Home 1" maxlength="24" data-ta="Name of home 1" data-tt="Rename" aria-label="Name of home 1" title="Rename"><span class="used"><span data-t>Used</span> <strong id="usedA">—</strong></span></div>
     <div class="pair">
-      <div class="field"><label for="prevA">Previous kWh</label>
+      <div class="field"><label for="prevA" data-t>Previous kWh</label>
         <input class="in" id="prevA" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.0">
         <div class="msg" id="prevAmsg"></div></div>
-      <div class="field"><label for="curA">Current kWh</label>
+      <div class="field"><label for="curA" data-t>Current kWh</label>
         <input class="in" id="curA" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.0">
         <div class="msg" id="curAmsg"></div></div>
     </div>
-    <small class="src" id="prevAsrc">Reading on the last bill's end date.</small>
+    <small class="src" id="prevAsrc" data-k="Reading on the last bill's end date.">Reading on the last bill's end date.</small>
   </div>
   <div class="home b">
-    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameB" value="Home 2" maxlength="24" aria-label="Name of home 2" title="Rename"><span class="used">Used <strong id="usedB">—</strong></span></div>
+    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameB" value="Home 2" maxlength="24" data-ta="Name of home 2" data-tt="Rename" aria-label="Name of home 2" title="Rename"><span class="used"><span data-t>Used</span> <strong id="usedB">—</strong></span></div>
     <div class="pair">
-      <div class="field"><label for="prevB">Previous kWh</label>
+      <div class="field"><label for="prevB" data-t>Previous kWh</label>
         <input class="in" id="prevB" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.0">
         <div class="msg" id="prevBmsg"></div></div>
-      <div class="field"><label for="curB">Current kWh</label>
+      <div class="field"><label for="curB" data-t>Current kWh</label>
         <input class="in" id="curB" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.0">
         <div class="msg" id="curBmsg"></div></div>
     </div>
-    <small class="src" id="prevBsrc">Reading on the last bill's end date.</small>
+    <small class="src" id="prevBsrc" data-k="Reading on the last bill's end date.">Reading on the last bill's end date.</small>
   </div>
 </section>
 
 <section class="card" aria-labelledby="s2">
-  <h2 id="s2"><span class="n">2</span>Amounts from the bill</h2>
+  <h2 id="s2"><span class="n">2</span><span data-t>Amounts from the bill</span></h2>
   <div class="bill" id="billgrid">
-    <b class="wide bn">Bill 1</b>
-    <div class="field wide"><label for="total">Total for the bill period, with VAT (₪)</label>
+    <b class="wide bn" data-t>Bill 1</b>
+    <div class="field wide"><label for="total" data-t>Total for the bill period, with VAT (₪)</label>
       <input class="in" id="total" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="565.00">
       <div class="msg" id="totalmsg"></div></div>
-    <div class="field"><label for="fixed">Fixed payment (₪)</label>
+    <div class="field"><label for="fixed" data-t>Fixed payment (₪)</label>
       <input class="in" id="fixed" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="68.91"><div class="msg" id="fixedmsg"></div></div>
-    <div class="field"><label for="kva">KVA payment (₪)</label>
+    <div class="field"><label for="kva" data-t>KVA payment (₪)</label>
       <input class="in" id="kva" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="12.90"><div class="msg" id="kvamsg"></div></div>
-    <small class="wide note">Both before VAT, as printed on the bill.</small>
+    <small class="wide note" data-t>Both before VAT, as printed on the bill.</small>
     <div class="wide xbills" id="xbills"></div>
     <div class="wide addrow">
-      <button class="btn soft" id="addBill" type="button">Add another bill</button>
+      <button class="btn soft" id="addBill" type="button" data-t>Add another bill</button>
       <small class="sumline" id="sumline" hidden></small>
     </div>
     <fieldset class="wide seg">
-      <legend>Split the fixed charges</legend>
+      <legend data-t>Split the fixed charges</legend>
       <div class="segs">
         <label><input type="radio" name="split" value="half" checked><span>50/50</span></label>
-        <label><input type="radio" name="split" value="usage"><span>By kWh</span></label>
+        <label><input type="radio" name="split" value="usage"><span data-t>By kWh</span></label>
       </div>
     </fieldset>
     <div class="wide row2">
       <div class="field"><label for="endDate" id="endDateL">Bill end date</label>
         <input class="in" id="endDate" type="date"><div class="msg" id="endDatemsg"></div></div>
-      <div class="field"><label for="vat">VAT %</label>
+      <div class="field"><label for="vat" data-t>VAT %</label>
         <input class="in" id="vat" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="18">
         <small class="he" lang="he">מע"מ</small><div class="msg" id="vatmsg"></div></div>
     </div>
@@ -308,59 +330,59 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 </section>
 
 <section class="card result" id="result" aria-labelledby="s3" aria-live="polite">
-  <h2 id="s3"><span class="n">3</span>Each home pays</h2>
+  <h2 id="s3"><span class="n">3</span><span data-t>Each home pays</span></h2>
   <div class="pay">
-    <div class="a"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoA">Home 1</span></div><div class="amt" id="payA">—</div><div class="sub" id="subA">&nbsp;</div></div>
-    <div class="b"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoB">Home 2</span></div><div class="amt" id="payB">—</div><div class="sub" id="subB">&nbsp;</div></div>
+    <div class="a"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoA">Home 1</span></div><div class="amt" id="payA" dir="ltr">—</div><div class="sub" id="subA">&nbsp;</div></div>
+    <div class="b"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoB">Home 2</span></div><div class="amt" id="payB" dir="ltr">—</div><div class="sub" id="subB">&nbsp;</div></div>
   </div>
   <div class="bar" aria-hidden="true"><i class="a" id="barA" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
-  <div class="barcap"><span id="capA">—</span><span>share of kWh</span><span id="capB">—</span></div>
+  <div class="barcap"><span id="capA">—</span><span data-t>share of kWh</span><span id="capB">—</span></div>
   <p class="hint" id="hint">Enter the readings and the bill amounts to see the split.</p>
   <div id="warns"></div>
   <table class="calc" id="calc" hidden><tbody>
     <tr><td id="cFixedL">Fixed charges with VAT, split 50/50</td><td id="cFixed"></td></tr>
-    <tr><td>Usage charges, split by kWh</td><td id="cUsage"></td></tr>
+    <tr><td data-t>Usage charges, split by kWh</td><td id="cUsage"></td></tr>
     <tr><td id="cTotalL">Total for the bill period</td><td id="cTotal"></td></tr>
   </tbody></table>
   <p class="viewing" id="viewing" hidden></p>
   <div class="actions">
     <button class="btn main" id="save" type="button" disabled>Save this bill</button>
-    <button class="btn soft" id="copy" type="button" disabled>Copy the result</button>
-    <button class="btn soft" id="newBill" type="button" hidden>Start a new bill</button>
+    <button class="btn soft" id="copy" type="button" disabled data-t>Copy the result</button>
+    <button class="btn soft" id="newBill" type="button" hidden data-t>Start a new bill</button>
   </div>
   <p id="status"></p>
-  <textarea id="copybox" hidden readonly aria-label="Result text to copy"></textarea>
+  <textarea id="copybox" hidden readonly data-ta="Result text to copy" aria-label="Result text to copy"></textarea>
 </section>
 
 </main>
 </div>
 
-<a class="peek" id="peek" href="#result" aria-label="See the full result">
+<a class="peek" id="peek" href="#result" data-ta="See the full result" aria-label="See the full result">
   <span class="pv"><span><i class="chip" style="background:var(--da)"></i><span id="pkNA">Home 1</span></span><b id="pkA">—</b></span>
   <span class="pv"><span><i class="chip" style="background:var(--db)"></i><span id="pkNB">Home 2</span></span><b id="pkB">—</b></span>
-  <span class="go">Details</span>
+  <span class="go" data-t>Details</span>
 </a>
 
 <dialog id="howDlg" class="how" aria-labelledby="s5">
-  <div class="dhead"><h2 id="s5">How the split works</h2><button class="x" type="button" data-close>Close</button></div>
+  <div class="dhead"><h2 id="s5" data-t>How the split works</h2><button class="x" type="button" data-close data-t>Close</button></div>
   <div class="dbody">
     <ol>
-      <li>Usage of a home = current reading − previous reading.</li>
-      <li>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). With 50/50 each home pays half. With By kWh they are split like the usage.</li>
-      <li>Usage charges = bill total − fixed charges, split by each home's share of the kWh.</li>
-      <li>Missed a reading between bills? Add each bill with Add another bill. Their amounts are added up, and the readings cover all of them.</li>
-      <li>Sub-meters do not record the hour, so peak and off-peak kWh cost the same here.</li>
+      <li data-t>Usage of a home = current reading − previous reading.</li>
+      <li data-t>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). With 50/50 each home pays half. With By kWh they are split like the usage.</li>
+      <li data-t>Usage charges = bill total − fixed charges, split by each home's share of the kWh.</li>
+      <li data-t>Missed a reading between bills? Add each bill with Add another bill. Their amounts are added up, and the readings cover all of them.</li>
+      <li data-t>Sub-meters do not record the hour, so peak and off-peak kWh cost the same here.</li>
     </ol>
   </div>
 </dialog>
 
 <dialog id="billsDlg" aria-labelledby="s4">
-  <div class="dhead"><h2 id="s4">Saved bills</h2><button class="x" type="button" data-close>Close</button></div>
+  <div class="dhead"><h2 id="s4" data-t>Saved bills</h2><button class="x" type="button" data-close data-t>Close</button></div>
   <div class="dbody">
     <p class="where" id="where">Saved on this device only.</p>
-    <p class="empty" id="empty">No saved bills yet. Save a bill and its readings fill in the previous readings next time.</p>
+    <p class="empty" id="empty" data-t>No saved bills yet. Save a bill and its readings fill in the previous readings next time.</p>
     <table class="hist" id="hist" hidden><thead><tr>
-      <th>Bill to</th><th id="hA1">Home 1 kWh</th><th id="hA2">Home 1 ₪</th><th id="hB1">Home 2 kWh</th><th id="hB2">Home 2 ₪</th><th>Total</th><th></th>
+      <th data-t>Bill to</th><th id="hA1">Home 1 kWh</th><th id="hA2">Home 1 ₪</th><th id="hB1">Home 2 kWh</th><th id="hB2">Home 2 ₪</th><th data-t>Total</th><th></th>
     </tr></thead><tbody id="rows"></tbody></table>
   </div>
 </dialog>
@@ -370,34 +392,128 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 
+/* Hebrew text, keyed by the English text. {0}, {1} are filled in by T() */
+var LANG="en";
+var HE={
+"Electricity Bill Split":"חלוקת חשבון חשמל",
+"Electricity bill split for two homes":"חלוקת חשבון חשמל בין שני בתים",
+"How it works":"איך זה עובד",
+"Saved bills":"חשבונות שמורים",
+"Sub-meter readings":"קריאות מוני המשנה",
+"Home 1":"בית 1","Home 2":"בית 2",
+"Name of home 1":"שם בית 1","Name of home 2":"שם בית 2","Rename":"שינוי שם",
+"Used":"צריכה",
+"Previous kWh":"קריאה קודמת","Current kWh":"קריאה נוכחית",
+"Reading on the last bill's end date.":"הקריאה בתאריך הסיום של החשבון הקודם.",
+"From the saved bill to {0}.":"מהחשבון השמור עד {0}.",
+"Starting reading of {0}.":"קריאת התחלה מ-{0}.",
+"Starting reading.":"קריאת התחלה.",
+"Amounts from the bill":"סכומים מהחשבון",
+"Bill 1":"חשבון 1","Bill {0}":"חשבון {0}",
+"Total for the bill period, with VAT (₪)":"סה״כ לתקופת החשבון, כולל מע״מ (₪)",
+"Fixed payment (₪)":"תשלום קבוע (₪)",
+"KVA payment (₪)":"תשלום KVA (₪)",
+"Both before VAT, as printed on the bill.":"שניהם לפני מע״מ, כפי שמופיעים בחשבון.",
+"Add another bill":"הוספת חשבון נוסף",
+"Remove":"הסרה","Remove bill {0}":"הסרת חשבון {0}",
+"Split the fixed charges":"חלוקת התשלומים הקבועים",
+"By kWh":"לפי קוט״ש",
+"Bill end date":"תאריך סיום החשבון",
+"End date of the last bill":"תאריך סיום החשבון האחרון",
+"VAT %":"מע״מ %",
+"kWh on the bill, to check the readings (optional)":"קוט״ש בחשבון, לבדיקת הקריאות (רשות)",
+"kWh on all the bills, added up (optional)":"קוט״ש בכל החשבונות יחד (רשות)",
+"{0} bills added up: {1} ₪ total, {2} ₪ fixed, {3} ₪ KVA.":"{0} חשבונות יחד: סה״כ {1} ₪, קבוע {2} ₪, KVA {3} ₪.",
+"Each home pays":"כל בית משלם",
+"share of kWh":"חלק מהקוט״ש",
+"Enter the readings and the bill amounts to see the split.":"הזינו את הקריאות ואת סכומי החשבון כדי לראות את החלוקה.",
+"Fix the fields marked in red.":"תקנו את השדות המסומנים באדום.",
+"Still needed: {0}.":"חסר: {0}.",
+"Fixed charges with VAT, split 50/50":"תשלומים קבועים כולל מע״מ, חלוקה 50/50",
+"Fixed charges with VAT, split by kWh":"תשלומים קבועים כולל מע״מ, לפי קוט״ש",
+"Usage charges, split by kWh":"תשלומי צריכה, לפי קוט״ש",
+"Total for the bill period":"סה״כ לתקופת החשבון",
+"Total for the {0} bills":"סה״כ ל-{0} החשבונות",
+"Showing the saved bill to {0}. Save to update it.":"מוצג החשבון השמור עד {0}. שמרו כדי לעדכן אותו.",
+"Save this bill":"שמירת החשבון","Update this bill":"עדכון החשבון",
+"Copy the result":"העתקת התוצאה","Start a new bill":"התחלת חשבון חדש",
+"Result text to copy":"טקסט התוצאה להעתקה",
+"See the full result":"לתוצאה המלאה","Details":"פרטים",
+"How the split works":"איך מחושבת החלוקה","Close":"סגירה",
+"Usage of a home = current reading − previous reading.":"צריכת בית = קריאה נוכחית − קריאה קודמת.",
+"Fixed charges = (fixed payment + KVA payment) × (1 + VAT). With 50/50 each home pays half. With By kWh they are split like the usage.":"תשלומים קבועים = (תשלום קבוע + תשלום KVA) × (1 + מע״מ). ב-50/50 כל בית משלם חצי. ב„לפי קוט״ש” הם מתחלקים כמו הצריכה.",
+"Usage charges = bill total − fixed charges, split by each home's share of the kWh.":"תשלומי צריכה = סה״כ החשבון − תשלומים קבועים, לפי החלק של כל בית בקוט״ש.",
+"Missed a reading between bills? Add each bill with Add another bill. Their amounts are added up, and the readings cover all of them.":"פספסתם קריאה בין חשבונות? הוסיפו כל חשבון עם „הוספת חשבון נוסף”. הסכומים מתחברים, והקריאות מכסות את כולם.",
+"Sub-meters do not record the hour, so peak and off-peak kWh cost the same here.":"מוני משנה לא רושמים שעה, ולכן קוט״ש בשעות שיא ושפל עולה כאן אותו מחיר.",
+"Saved on this device only.":"נשמר במכשיר הזה בלבד.",
+"No saved bills yet. Save a bill and its readings fill in the previous readings next time.":"אין עדיין חשבונות שמורים. שמרו חשבון, והקריאות שלו ימולאו כקריאות הקודמות בפעם הבאה.",
+"Bill to":"חשבון עד","Total":"סה״כ",
+"{0} kWh":"{0} קוט״ש","({0} bills)":"({0} חשבונות)",
+"{0} used":"צריכת {0}","{0} pays":"{0} משלם",
+"View":"הצגה","View the bill to {0}":"הצגת החשבון עד {0}",
+"Delete":"מחיקה","Confirm delete":"אישור מחיקה",
+"previous reading of home 1":"קריאה קודמת של בית 1","current reading of home 1":"קריאה נוכחית של בית 1",
+"previous reading of home 2":"קריאה קודמת של בית 2","current reading of home 2":"קריאה נוכחית של בית 2",
+"bill total":"סה״כ החשבון","fixed payment":"תשלום קבוע","KVA payment":"תשלום KVA","VAT":"מע״מ","total":"סה״כ",
+"{0} of bill {1}":"{0} של חשבון {1}",
+"Use digits only, for example 18462.3.":"ספרות בלבד, לדוגמה 18462.3.",
+"Use digits only, for example 912.":"ספרות בלבד, לדוגמה 912.",
+"Use digits only, for example 312.40.":"ספרות בלבד, לדוגמה 312.40.",
+"Enter 0 or more.":"הזינו 0 או יותר.",
+"Current reading is lower than previous. If the sub-meter was reset, enter 0 as previous.":"הקריאה הנוכחית נמוכה מהקודמת. אם מונה המשנה אופס, הזינו 0 כקריאה קודמת.",
+"Both homes show 0 kWh. Check the readings.":"בשני הבתים 0 קוט״ש. בדקו את הקריאות.",
+"The bill total is lower than the fixed charges. Check the three amounts.":"סה״כ החשבון נמוך מהתשלומים הקבועים. בדקו את שלושת הסכומים.",
+"The sub-meters show {0} kWh. The bill charges {1} kWh. Check that you read both sub-meters on the bill's end date.":"מוני המשנה מראים {0} קוט״ש. החשבון מחייב {1} קוט״ש. ודאו שקראתם את שני המונים בתאריך סיום החשבון.",
+"no date":"ללא תאריך",
+"Enter the bill end date before you save.":"הזינו את תאריך סיום החשבון לפני השמירה.",
+"Saved the bill to {0}.":"החשבון עד {0} נשמר.","Updated the bill to {0}.":"החשבון עד {0} עודכן.",
+"Saving…":"שומר…",
+"You cannot save on this page. Only the owner and contributors can save.":"אי אפשר לשמור בדף הזה. רק הבעלים והשותפים יכולים לשמור.",
+"Save failed. Check your connection and try again.":"השמירה נכשלה. בדקו את החיבור ונסו שוב.",
+"Delete failed. Try again.":"המחיקה נכשלה. נסו שוב.",
+"Electricity bill":"חשבון חשמל","Electricity, {0} bills":"חשמל, {0} חשבונות"," to {0}":" עד {0}",
+"Total: {0} ₪":"סה״כ: {0} ₪",
+"Fixed charges {0} ₪ split 50/50. Usage charges {1} ₪ split by kWh.":"תשלומים קבועים {0} ₪ בחלוקה 50/50. תשלומי צריכה {1} ₪ לפי קוט״ש.",
+"Fixed charges {0} ₪ split by kWh. Usage charges {1} ₪ split by kWh.":"תשלומים קבועים {0} ₪ לפי קוט״ש. תשלומי צריכה {1} ₪ לפי קוט״ש.",
+"Readings: {0} {1} to {2}, {3} {4} to {5}.":"קריאות: {0} מ-{1} עד {2}, {3} מ-{4} עד {5}.",
+"Select the text below and copy it.":"סמנו את הטקסט למטה והעתיקו אותו.",
+"Copied. Paste it in your chat.":"הועתק. הדביקו בצ׳אט.",
+"Loading the shared list of saved bills…":"טוען את הרשימה המשותפת של החשבונות השמורים…",
+"The shared list cannot be reached yet. You can still calculate.":"אין עדיין גישה לרשימה המשותפת. אפשר לחשב בינתיים.",
+"You can calculate here. Only the owner and contributors can save.":"אפשר לחשב כאן. רק הבעלים והשותפים יכולים לשמור.",
+"Shared list. Everyone with access to this page sees these bills.":"רשימה משותפת. כל מי שיש לו גישה לדף רואה את החשבונות האלה.",
+"The shared list is not available now. You can still calculate.":"הרשימה המשותפת לא זמינה כרגע. אפשר לחשב בינתיים."
+};
+function T(s){var t=(LANG==="he"&&HE[s])||s;for(var j=1;j<arguments.length;j++)t=t.split("{"+(j-1)+"}").join(String(arguments[j]));return t}
+
 //<compute>
 function parseNum(v){var s=String(v==null?"":v).replace(/[,\s₪]/g,"");if(s==="")return null;var n=Number(s);return isFinite(n)?n:NaN}
 function r2(n){return Math.round((n+Number.EPSILON)*100)/100}
 function compute(i){
   var err={},warn=[],missing=[];
-  var labels={prevA:"previous reading of home 1",curA:"current reading of home 1",prevB:"previous reading of home 2",curB:"current reading of home 2",total:"bill total",fixed:"fixed payment",kva:"KVA payment",vat:"VAT"};
+  var labels={prevA:T("previous reading of home 1"),curA:T("current reading of home 1"),prevB:T("previous reading of home 2"),curB:T("current reading of home 2"),total:T("bill total"),fixed:T("fixed payment"),kva:T("KVA payment"),vat:T("VAT")};
   Object.keys(labels).forEach(function(k){
     if(i[k]===null||i[k]===undefined)missing.push(labels[k]);
-    else if(isNaN(i[k]))err[k]="Use digits only, for example 18462.3.";
-    else if(i[k]<0)err[k]="Enter 0 or more.";
+    else if(isNaN(i[k]))err[k]=T("Use digits only, for example 18462.3.");
+    else if(i[k]<0)err[k]=T("Enter 0 or more.");
   });
-  if(i.billKwh!==null&&i.billKwh!==undefined&&(isNaN(i.billKwh)||i.billKwh<0))err.billKwh="Use digits only, for example 912.";
+  if(i.billKwh!==null&&i.billKwh!==undefined&&(isNaN(i.billKwh)||i.billKwh<0))err.billKwh=T("Use digits only, for example 912.");
   var out={ok:false,err:err,warn:warn,missing:missing};
   var okNum=function(k){return typeof i[k]==="number"&&!isNaN(i[k])&&i[k]>=0};
-  if(okNum("prevA")&&okNum("curA")){if(i.curA<i.prevA)err.curA="Current reading is lower than previous. If the sub-meter was reset, enter 0 as previous.";else out.useA=r2(i.curA-i.prevA)}
-  if(okNum("prevB")&&okNum("curB")){if(i.curB<i.prevB)err.curB="Current reading is lower than previous. If the sub-meter was reset, enter 0 as previous.";else out.useB=r2(i.curB-i.prevB)}
+  if(okNum("prevA")&&okNum("curA")){if(i.curA<i.prevA)err.curA=T("Current reading is lower than previous. If the sub-meter was reset, enter 0 as previous.");else out.useA=r2(i.curA-i.prevA)}
+  if(okNum("prevB")&&okNum("curB")){if(i.curB<i.prevB)err.curB=T("Current reading is lower than previous. If the sub-meter was reset, enter 0 as previous.");else out.useB=r2(i.curB-i.prevB)}
   if(missing.length||Object.keys(err).length)return out;
   var sum=out.useA+out.useB;
-  if(sum<=0){err.curA="Both homes show 0 kWh. Check the readings.";return out}
+  if(sum<=0){err.curA=T("Both homes show 0 kWh. Check the readings.");return out}
   var fixedVat=r2((i.fixed+i.kva)*(1+i.vat/100));
-  if(fixedVat>i.total){err.total="The bill total is lower than the fixed charges. Check the three amounts.";return out}
+  if(fixedVat>i.total){err.total=T("The bill total is lower than the fixed charges. Check the three amounts.");return out}
   var usagePart=r2(i.total-fixedVat);
   var shareA=out.useA/sum;
   var payA=i.split==="usage"?r2(i.total*shareA):r2(usagePart*shareA+fixedVat/2);
   var payB=r2(i.total-payA);
   if(typeof i.billKwh==="number"&&i.billKwh>0){
     var diff=Math.abs(sum-i.billKwh)/i.billKwh;
-    if(diff>0.05)warn.push("The sub-meters show "+fmtKwh(sum)+" kWh. The bill charges "+fmtKwh(i.billKwh)+" kWh. Check that you read both sub-meters on the bill's end date.");
+    if(diff>0.05)warn.push(T("The sub-meters show {0} kWh. The bill charges {1} kWh. Check that you read both sub-meters on the bill's end date.",fmtKwh(sum),fmtKwh(i.billKwh)));
   }
   out.ok=true;out.sum=sum;out.shareA=shareA;out.shareB=1-shareA;out.fixedVat=fixedVat;out.usagePart=usagePart;out.payA=payA;out.payB=payB;out.total=i.total;
   return out;
@@ -407,12 +523,12 @@ function fmtMoney(n){return Number(n).toLocaleString("en-US",{minimumFractionDig
 //</compute>
 if(typeof module!=="undefined"&&module.exports){module.exports={compute:compute,parseNum:parseNum};return}
 
-function fmtDate(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return "no date";var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function fmtDate(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return T("no date");var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function pct(x){return (x*100).toFixed(1)+"%"}
 
 var DEF={nameA:"Home 1",nameB:"Home 2",startA:18462.3,startB:25384.1,startDate:"2026-12-01"};
 var config=Object.assign({},DEF),bills=[],db=null,canWrite=null,configConfirmed=false,billsConfirmed=false,last=null;
-var LS_B="ebs.bills.v1",LS_C="ebs.config.v1";
+var LS_B="ebs.bills.v1",LS_C="ebs.config.v1",LS_L="ebs.lang";
 function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
@@ -426,10 +542,10 @@ function readX(){return xboxes().map(function(b){var n=b.dataset.x,o={n:n};XK.fo
 function okN(v){return typeof v==="number"&&!isNaN(v)&&v>=0}
 function addBill(){
   var n=++xid,box=document.createElement("div");box.className="xbill";box.dataset.x=n;
-  function fld(k,l,c){var id="x"+n+k;return '<div class="field'+c+'"><label for="'+id+'">'+l+'</label><input class="in" id="'+id+'" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="msg" id="'+id+'msg"></div></div>'}
-  box.innerHTML='<div class="xhead"><b class="xn"></b><button class="x" type="button">Remove</button></div>'+
+  function fld(k,l,c){var id="x"+n+k;return '<div class="field'+c+'"><label for="'+id+'" data-t>'+l+'</label><input class="in" id="'+id+'" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="msg" id="'+id+'msg"></div></div>'}
+  box.innerHTML='<div class="xhead"><b class="xn"></b><button class="x" type="button" data-t>Remove</button></div>'+
     fld("total","Total for the bill period, with VAT (₪)"," wide")+fld("fixed","Fixed payment (₪)","")+fld("kva","KVA payment (₪)","");
-  $("xbills").appendChild(box);
+  $("xbills").appendChild(box);tr(box);
   XK.forEach(function(k){$("x"+n+k).addEventListener("input",render)});
   box.querySelector(".x").addEventListener("click",function(){box.remove();multi();render();$("addBill").focus()});
   multi();render();$("x"+n+"total").focus();
@@ -438,16 +554,16 @@ function splitMode(){var c=document.querySelector('input[name=split]:checked');r
 function setSplit(v){Array.prototype.forEach.call(document.querySelectorAll('input[name=split]'),function(e){e.checked=e.value===(v==="usage"?"usage":"half")})}
 function multi(){
   var bs=xboxes(),m=bs.length>0;
-  bs.forEach(function(b,j){b.querySelector(".xn").textContent="Bill "+(j+2);b.querySelector(".x").setAttribute("aria-label","Remove bill "+(j+2))});
+  bs.forEach(function(b,j){b.querySelector(".xn").textContent=T("Bill {0}",j+2);b.querySelector(".x").setAttribute("aria-label",T("Remove bill {0}",j+2))});
   $("billgrid").classList.toggle("multi",m);
-  $("endDateL").textContent=m?"End date of the last bill":"Bill end date";
-  $("billKwhL").textContent=m?"kWh on all the bills, added up (optional)":"kWh on the bill, to check the readings (optional)";
+  $("endDateL").textContent=T(m?"End date of the last bill":"Bill end date");
+  $("billKwhL").textContent=T(m?"kWh on all the bills, added up (optional)":"kWh on the bill, to check the readings (optional)");
 }
 
 function names(){
-  var a=config.nameA||DEF.nameA,b=config.nameB||DEF.nameB;
+  var a=dn(config.nameA||DEF.nameA),b=dn(config.nameB||DEF.nameB);
   $("whoA").textContent=a;$("whoB").textContent=b;$("pkNA").textContent=a;$("pkNB").textContent=b;
-  $("hA1").textContent=a+" kWh";$("hA2").textContent=a+" ₪";$("hB1").textContent=b+" kWh";$("hB2").textContent=b+" ₪";
+  $("hA1").textContent=T("{0} kWh",a);$("hA2").textContent=a+" ₪";$("hB1").textContent=T("{0} kWh",b);$("hB2").textContent=b+" ₪";
   if(document.activeElement!==$("nameA"))$("nameA").value=a;
   if(document.activeElement!==$("nameB"))$("nameB").value=b;
 }
@@ -456,20 +572,20 @@ function render(){
   var i=read(),xs=readX(),xmiss=[],xbad=false,s=i;
   xs.forEach(function(x,j){XK.forEach(function(k){
     var v=x[k],id="x"+x.n+k,m="";
-    if(v===null)xmiss.push(XL[k]+" of bill "+(j+2));else if(isNaN(v))m="Use digits only, for example 312.40.";else if(v<0)m="Enter 0 or more.";
+    if(v===null)xmiss.push(T("{0} of bill {1}",T(XL[k]),j+2));else if(isNaN(v))m=T("Use digits only, for example 312.40.");else if(v<0)m=T("Enter 0 or more.");
     if(m)xbad=true;$(id+"msg").textContent=m;$(id).classList.toggle("bad",!!m);
   })});
   var xok=xs.length&&!xmiss.length&&!xbad&&okN(i.total)&&okN(i.fixed)&&okN(i.kva);
   if(xok){s=Object.assign({},i);XK.forEach(function(k){s[k]=r2(xs.reduce(function(a,x){return a+x[k]},i[k]))})}
   if(s===i)s=Object.assign({},i);s.split=splitMode();
   var r=compute(s);
-  $("cFixedL").textContent="Fixed charges with VAT, split "+(s.split==="usage"?"by kWh":"50/50");
+  $("cFixedL").textContent=T(s.split==="usage"?"Fixed charges with VAT, split by kWh":"Fixed charges with VAT, split 50/50");
   if(xs.length&&(xmiss.length||xbad)){r.ok=false;r.missing=r.missing.concat(xmiss);if(xbad)r.err._x=1}
   var parts=[{total:i.total,fixed:i.fixed,kva:i.kva}].concat(xs.map(function(x){return{total:x.total,fixed:x.fixed,kva:x.kva}}));
   last=r.ok?{i:s,r:r,parts:parts}:null;
   var sl=$("sumline");sl.hidden=!xok;
-  if(xok)sl.textContent=parts.length+" bills added up: "+fmtMoney(s.total)+" ₪ total, "+fmtMoney(s.fixed)+" ₪ fixed, "+fmtMoney(s.kva)+" ₪ KVA.";
-  $("cTotalL").textContent=xs.length?"Total for the "+parts.length+" bills":"Total for the bill period";
+  if(xok)sl.textContent=T("{0} bills added up: {1} ₪ total, {2} ₪ fixed, {3} ₪ KVA.",parts.length,fmtMoney(s.total),fmtMoney(s.fixed),fmtMoney(s.kva));
+  $("cTotalL").textContent=xs.length?T("Total for the {0} bills",parts.length):T("Total for the bill period");
   numIds.concat(["endDate"]).forEach(function(k){var m=r.err[k]||"";$(k+"msg").textContent=m;$(k).classList.toggle("bad",!!m)});
   $("usedA").textContent=r.useA===undefined?"—":fmtKwh(r.useA)+" kWh";
   $("usedB").textContent=r.useB===undefined?"—":fmtKwh(r.useB)+" kWh";
@@ -486,7 +602,7 @@ function render(){
     $("payA").textContent="—";$("payB").textContent="—";$("subA").textContent=" ";$("subB").textContent=" ";
     $("barA").style.width="0";$("barB").style.width="0";$("capA").textContent="—";$("capB").textContent="—";
     $("calc").hidden=true;$("hint").hidden=false;
-    $("hint").textContent=Object.keys(r.err).length?"Fix the fields marked in red.":"Still needed: "+r.missing.join(", ")+".";
+    $("hint").textContent=Object.keys(r.err).length?T("Fix the fields marked in red."):r.missing.length?T("Still needed: {0}.",r.missing.join(", ")):T("Enter the readings and the bill amounts to see the split.");
   }
   $("pkA").textContent=r.ok?fmtMoney(r.payA)+" ₪":"—";$("pkB").textContent=r.ok?fmtMoney(r.payB)+" ₪":"—";peek();
   $("copy").disabled=!r.ok;
@@ -497,11 +613,11 @@ function sorted(){return bills.slice().sort(function(x,y){var a=(x.endDate||"")+
 
 function prefill(){
   var s=sorted(),l=s[0],a=null,b=null,src="";
-  if(l&&typeof l.curA==="number"&&typeof l.curB==="number"){a=l.curA;b=l.curB;src="From the saved bill to "+fmtDate(l.endDate)+"."}
-  else if(typeof config.startA==="number"&&typeof config.startB==="number"){a=config.startA;b=config.startB;src="Starting reading"+(config.startDate?" of "+fmtDate(config.startDate):"")+"."}
+  if(l&&typeof l.curA==="number"&&typeof l.curB==="number"){a=l.curA;b=l.curB;src=["From the saved bill to {0}.",fmtDate(l.endDate)]}
+  else if(typeof config.startA==="number"&&typeof config.startB==="number"){a=config.startA;b=config.startB;src=config.startDate?["Starting reading of {0}.",fmtDate(config.startDate)]:["Starting reading."]}
   [["prevA",a],["prevB",b]].forEach(function(p){
     var el=$(p[0]);
-    if(p[1]!==null&&(el.value===""||el.dataset.auto==="1")){el.value=String(p[1]);el.dataset.auto="1";$(p[0]+"src").textContent=src}
+    if(p[1]!==null&&(el.value===""||el.dataset.auto==="1")){el.value=String(p[1]);el.dataset.auto="1";setSrc(p[0],src[0],src[1])}
   });
   render();
 }
@@ -515,19 +631,19 @@ function renderBills(){
   s.forEach(function(b){
     var tr=document.createElement("tr");
     function td(t,c,l){var e=document.createElement("td");e.textContent=t;if(c)e.className=c;if(l)e.setAttribute("data-l",l);tr.appendChild(e);return e}
-    var na=b.nameA||config.nameA,nb=b.nameB||config.nameB;
-    td(fmtDate(b.endDate)+(b.bills>1?" ("+b.bills+" bills)":""));
-    td(fmtKwh((b.curA||0)-(b.prevA||0))+" kWh","ca",na+" used");td(fmtMoney(b.payA||0)+" ₪","ca",na+" pays");
-    td(fmtKwh((b.curB||0)-(b.prevB||0))+" kWh","cb",nb+" used");td(fmtMoney(b.payB||0)+" ₪","cb",nb+" pays");
-    td(fmtMoney(b.total||0)+" ₪","","Total");
+    var na=dn(b.nameA||config.nameA),nb=dn(b.nameB||config.nameB);
+    td(fmtDate(b.endDate)+(b.bills>1?" "+T("({0} bills)",b.bills):""));
+    td(fmtKwh((b.curA||0)-(b.prevA||0))+" kWh","ca",T("{0} used",na));td(fmtMoney(b.payA||0)+" ₪","ca",T("{0} pays",na));
+    td(fmtKwh((b.curB||0)-(b.prevB||0))+" kWh","cb",T("{0} used",nb));td(fmtMoney(b.payB||0)+" ₪","cb",T("{0} pays",nb));
+    td(fmtMoney(b.total||0)+" ₪","",T("Total"));
     var c=td("");
-    var vb=document.createElement("button");vb.type="button";vb.className="del view";vb.textContent="View";
-    vb.setAttribute("aria-label","View the bill to "+fmtDate(b.endDate));
+    var vb=document.createElement("button");vb.type="button";vb.className="del view";vb.textContent=T("View");
+    vb.setAttribute("aria-label",T("View the bill to {0}",fmtDate(b.endDate)));
     vb.addEventListener("click",function(){viewBill(b)});c.appendChild(vb);
     if(canWrite!==false){
-      var bt=document.createElement("button");bt.type="button";bt.className="del";bt.textContent="Delete";
+      var bt=document.createElement("button");bt.type="button";bt.className="del";bt.textContent=T("Delete");
       bt.addEventListener("click",function(){
-        if(!bt.classList.contains("sure")){bt.classList.add("sure");bt.textContent="Confirm delete";setTimeout(function(){bt.classList.remove("sure");bt.textContent="Delete"},4000);return}
+        if(!bt.classList.contains("sure")){bt.classList.add("sure");bt.textContent=T("Confirm delete");setTimeout(function(){bt.classList.remove("sure");bt.textContent=T("Delete")},4000);return}
         removeBill(b.id);
       });
       c.appendChild(bt);
@@ -538,13 +654,33 @@ function renderBills(){
 
 function status(t){$("status").textContent=t||""}
 
+/* Language: English (LTR) or Hebrew (RTL) */
+function dn(n){return n===DEF.nameA||n===DEF.nameB?T(n):n}
+function tr(root){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-t]"),function(e){if(!e.dataset.en)e.dataset.en=e.textContent.trim();e.textContent=T(e.dataset.en)});
+  Array.prototype.forEach.call(root.querySelectorAll("[data-ta]"),function(e){e.setAttribute("aria-label",T(e.dataset.ta))});
+  Array.prototype.forEach.call(root.querySelectorAll("[data-tt]"),function(e){e.title=T(e.dataset.tt)});
+}
+function setSrc(k,key,arg){var e=$(k+"src");e.dataset.k=key;e.dataset.a=arg||"";e.textContent=T(key,arg||"")}
+function paintSrc(){["prevA","prevB"].forEach(function(k){var e=$(k+"src");if(e.dataset.k)e.textContent=T(e.dataset.k,e.dataset.a||"")})}
+var whereKey="Saved on this device only.";
+function setWhere(k){whereKey=k;$("where").textContent=T(k)}
+function applyLang(l){
+  LANG=l==="he"?"he":"en";
+  var d=document.documentElement;d.lang=LANG;d.dir=LANG==="he"?"rtl":"ltr";
+  document.title=T("Electricity Bill Split");
+  tr(document);
+  var b=$("lang");b.textContent=LANG==="he"?"English":"עברית";b.lang=LANG==="he"?"en":"he";
+  names();multi();paintSrc();setWhere(whereKey);renderBills();setEditing(editingBill);status("");render();
+}
+
 /* Put a saved bill back in the fields; saving then updates it */
-var editingId=null;
+var editingId=null,editingBill=null;
 function setEditing(b){
-  editingId=b?b.id:null;
+  editingId=b?b.id:null;editingBill=b||null;
   $("viewing").hidden=!b;
-  $("viewing").textContent=b?"Showing the saved bill to "+fmtDate(b.endDate)+". Save to update it.":"";
-  $("save").textContent=b?"Update this bill":"Save this bill";
+  $("viewing").textContent=b?T("Showing the saved bill to {0}. Save to update it.",fmtDate(b.endDate)):"";
+  $("save").textContent=T(b?"Update this bill":"Save this bill");
   $("newBill").hidden=!b;
 }
 function clearForm(){
@@ -558,7 +694,7 @@ function viewBill(b){
   var parts=Array.isArray(b.parts)&&b.parts.length?b.parts:[{total:b.total,fixed:b.fixed,kva:b.kva}];
   function v(x){return x===null||x===undefined?"":String(x)}
   ["prevA","curA","prevB","curB","vat","billKwh","endDate"].forEach(function(k){$(k).value=v(b[k])});
-  ["prevA","prevB"].forEach(function(k){$(k).dataset.auto="";$(k+"src").textContent="From the saved bill to "+fmtDate(b.endDate)+"."});
+  ["prevA","prevB"].forEach(function(k){$(k).dataset.auto="";setSrc(k,"From the saved bill to {0}.",fmtDate(b.endDate))});
   $("total").value=v(parts[0].total);$("fixed").value=v(parts[0].fixed);$("kva").value=v(parts[0].kva);
   parts.slice(1).forEach(function(p){addBill();var n=xid;$("x"+n+"total").value=v(p.total);$("x"+n+"fixed").value=v(p.fixed);$("x"+n+"kva").value=v(p.kva)});
   setSplit(b.split);setEditing(b);status("");
@@ -568,29 +704,29 @@ function viewBill(b){
 
 function removeBill(id){
   if(id===editingId)setEditing(null);
-  if(db){db.collection("bills").doc(id).delete().catch(function(){status("Delete failed. Try again.")})}
+  if(db){db.collection("bills").doc(id).delete().catch(function(){status(T("Delete failed. Try again."))})}
   else{bills=bills.filter(function(b){return b.id!==id});lsSet(LS_B,bills);renderBills();prefill()}
 }
 
 function saveBill(){
   if(!last)return;
   var d=$("endDate").value;
-  if(!d){$("endDatemsg").textContent="Enter the bill end date before you save.";$("endDate").classList.add("bad");$("endDate").focus();return}
+  if(!d){$("endDatemsg").textContent=T("Enter the bill end date before you save.");$("endDate").classList.add("bad");$("endDate").focus();return}
   var i=last.i,r=last.r;
   var rec={endDate:d,prevA:i.prevA,curA:i.curA,prevB:i.prevB,curB:i.curB,total:i.total,fixed:i.fixed,kva:i.kva,vat:i.vat,billKwh:i.billKwh,payA:r.payA,payB:r.payB,split:i.split,bills:last.parts.length,parts:last.parts,nameA:config.nameA,nameB:config.nameB,savedAt:new Date().toISOString()};
   var upd=!!editingId,id=editingId||d+"-"+Date.now().toString(36);
   function put(){bills=bills.filter(function(b){return b.id!==id});bills.push(Object.assign({id:id},rec))}
   function done(){
     clearForm();
-    status((upd?"Updated":"Saved")+" the bill to "+fmtDate(d)+".");prefill();
+    status(T(upd?"Updated the bill to {0}.":"Saved the bill to {0}.",fmtDate(d)));prefill();
   }
   if(db){
-    $("save").disabled=true;status("Saving…");
+    $("save").disabled=true;status(T("Saving…"));
     db.collection("bills").doc(id).set(rec).then(function(){
       put();renderBills();done();
     }).catch(function(e){
-      if(e&&e.code==="invalid_argument"){canWrite=false;status("You cannot save on this page. Only the owner and contributors can save.")}
-      else status("Save failed. Check your connection and try again.");
+      if(e&&e.code==="invalid_argument"){canWrite=false;status(T("You cannot save on this page. Only the owner and contributors can save."))}
+      else status(T("Save failed. Check your connection and try again."));
       render();
     });
   }else{put();lsSet(LS_B,bills);renderBills();done()}
@@ -600,13 +736,14 @@ function copyText(){
   if(!last)return;
   var i=last.i,r=last.r,d=$("endDate").value;
   var nb=last.parts.length;
-  var t="Electricity "+(nb>1?nb+" bills":"bill")+(d?" to "+fmtDate(d):"")+"\nTotal: "+fmtMoney(r.total)+" ₪\n"+
-    config.nameA+": "+fmtKwh(r.useA)+" kWh ("+pct(r.shareA)+") = "+fmtMoney(r.payA)+" ₪\n"+
-    config.nameB+": "+fmtKwh(r.useB)+" kWh ("+pct(r.shareB)+") = "+fmtMoney(r.payB)+" ₪\n"+
-    "Fixed charges "+fmtMoney(r.fixedVat)+" ₪ split "+(i.split==="usage"?"by kWh":"50/50")+". Usage charges "+fmtMoney(r.usagePart)+" ₪ split by kWh.\n"+
-    "Readings: "+config.nameA+" "+i.prevA+" to "+i.curA+", "+config.nameB+" "+i.prevB+" to "+i.curB+".";
-  function fallback(){var b=$("copybox");b.value=t;b.hidden=false;b.focus();b.select();status("Select the text below and copy it.")}
-  try{navigator.clipboard.writeText(t).then(function(){status("Copied. Paste it in your chat.")},fallback)}catch(e){fallback()}
+  var a=dn(config.nameA),b=dn(config.nameB);
+  var t=(nb>1?T("Electricity, {0} bills",nb):T("Electricity bill"))+(d?T(" to {0}",fmtDate(d)):"")+"\n"+T("Total: {0} ₪",fmtMoney(r.total))+"\n"+
+    a+": "+fmtKwh(r.useA)+" kWh ("+pct(r.shareA)+") = "+fmtMoney(r.payA)+" ₪\n"+
+    b+": "+fmtKwh(r.useB)+" kWh ("+pct(r.shareB)+") = "+fmtMoney(r.payB)+" ₪\n"+
+    T(i.split==="usage"?"Fixed charges {0} ₪ split by kWh. Usage charges {1} ₪ split by kWh.":"Fixed charges {0} ₪ split 50/50. Usage charges {1} ₪ split by kWh.",fmtMoney(r.fixedVat),fmtMoney(r.usagePart))+"\n"+
+    T("Readings: {0} {1} to {2}, {3} {4} to {5}.",a,i.prevA,i.curA,b,i.prevB,i.curB);
+  function fallback(){var b=$("copybox");b.value=t;b.hidden=false;b.focus();b.select();status(T("Select the text below and copy it."))}
+  try{navigator.clipboard.writeText(t).then(function(){status(T("Copied. Paste it in your chat."))},fallback)}catch(e){fallback()}
 }
 
 function saveConfig(){
@@ -614,11 +751,12 @@ function saveConfig(){
   else lsSet(LS_C,config);
 }
 
-numIds.forEach(function(k){$(k).addEventListener("input",function(){if(k==="prevA"||k==="prevB"){$(k).dataset.auto="";$(k+"src").textContent="Reading on the last bill's end date."}render()})});
+numIds.forEach(function(k){$(k).addEventListener("input",function(){if(k==="prevA"||k==="prevB"){$(k).dataset.auto="";setSrc(k,"Reading on the last bill's end date.")}render()})});
 $("endDate").addEventListener("input",function(){$("endDatemsg").textContent="";$("endDate").classList.remove("bad")});
 ["nameA","nameB"].forEach(function(k){
-  $(k).addEventListener("input",function(){config[k]=$(k).value.trim()||DEF[k];names()});
-  $(k).addEventListener("change",function(){config[k]=$(k).value.trim()||DEF[k];names();saveConfig()});
+  function nv(){var v=$(k).value.trim();return !v||v===T(DEF[k])?DEF[k]:v}
+  $(k).addEventListener("input",function(){config[k]=nv();names()});
+  $(k).addEventListener("change",function(){config[k]=nv();names();saveConfig()});
 });
 $("save").addEventListener("click",saveBill);
 $("addBill").addEventListener("click",addBill);
@@ -627,6 +765,7 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name=split]'),func
   e.addEventListener("change",function(){if(!editingId){config.split=splitMode();saveConfig()}render()});
 });
 $("copy").addEventListener("click",copyText);
+$("lang").addEventListener("click",function(){applyLang(LANG==="he"?"en":"he");lsSet(LS_L,LANG)});
 $("openBills").addEventListener("click",function(){$("billsDlg").showModal()});
 $("openHow").addEventListener("click",function(){$("howDlg").showModal()});
 Array.prototype.forEach.call(document.querySelectorAll("dialog"),function(d){
@@ -638,18 +777,18 @@ var lb=lsGet(LS_B);if(Array.isArray(lb))bills=lb;
 var resultSeen=false;
 function peek(){$("peek").classList.toggle("on",!!last&&!resultSeen)}
 if("IntersectionObserver" in window){new IntersectionObserver(function(e){resultSeen=e[0].isIntersecting;peek()},{threshold:.25}).observe($("result"))}
-setSplit(config.split);names();renderBills();prefill();
+setSplit(config.split);applyLang(lsGet(LS_L)==="he"?"he":"en");prefill();
 
 var tries=0;
 function connect(){
   if(!(window.claude&&typeof window.claude.use==="function")){if(tries++<20)setTimeout(connect,250);return}
   Promise.resolve().then(function(){return window.claude.use("db")}).then(function(d){
     if(!d)return;
-    db=d;$("where").textContent="Loading the shared list of saved bills…";
-    var timer=setTimeout(function(){$("where").textContent="The shared list cannot be reached yet. You can still calculate."},10000);
+    db=d;setWhere("Loading the shared list of saved bills…");
+    var timer=setTimeout(function(){setWhere("The shared list cannot be reached yet. You can still calculate.")},10000);
     Promise.resolve().then(function(){return window.claude.use("user")}).then(function(u){
       if(u&&typeof u.can==="function")return u.can("data.write");return null;
-    }).then(function(c){if(c===true||c===false){canWrite=c;renderBills();render();if(c===false)status("You can calculate here. Only the owner and contributors can save.")}}).catch(function(){});
+    }).then(function(c){if(c===true||c===false){canWrite=c;renderBills();render();if(c===false)status(T("You can calculate here. Only the owner and contributors can save."))}}).catch(function(){});
     db.doc("config/main").onSnapshot(function(s){
       if(s.exists){config=Object.assign({},DEF,s.data())}
       if(!s.metadata||!s.metadata.fromCache)configConfirmed=true;
@@ -657,9 +796,9 @@ function connect(){
     },function(){});
     db.collection("bills").onSnapshot(function(s){
       bills=s.docs.map(function(x){return Object.assign({id:x.id},x.data())});
-      if(!s.metadata||!s.metadata.fromCache){billsConfirmed=true;clearTimeout(timer);$("where").textContent="Shared list. Everyone with access to this page sees these bills."}
+      if(!s.metadata||!s.metadata.fromCache){billsConfirmed=true;clearTimeout(timer);setWhere("Shared list. Everyone with access to this page sees these bills.")}
       renderBills();prefill();
-    },function(){clearTimeout(timer);$("where").textContent="The shared list is not available now. You can still calculate."});
+    },function(){clearTimeout(timer);setWhere("The shared list is not available now. You can still calculate.")});
   }).catch(function(){});
 }
 connect();
