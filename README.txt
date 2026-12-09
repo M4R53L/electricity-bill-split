@@ -14,3 +14,10 @@ Saved bills: click "View" to load, "Update this bill" to save changes.
 
 Starting readings (1 Dec 2026): Home 1 18462.3, Home 2 25384.1.
 To change them, edit "var DEF=" in index.html, then commit and push.
+
+Formulas
+Usage: current reading - previous reading
+Fixed charges: (fixed payment + KVA payment) x (1 + VAT %)
+Usage charges: bill total - fixed charges
+Home pays (50/50): usage charges x kWh share + fixed charges / 2
+Home pays (By kWh): bill total x kWh share
