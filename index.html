@@ -211,7 +211,6 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 <header class="top">
   <div>
     <h1>Electricity bill split for two homes</h1>
-    <p>One main meter, two sub-meters. Fixed charges are split 50/50, usage by each home's kWh.</p>
   </div>
   <div class="tools">
     <button class="btn soft" id="openHow" type="button">How it works</button>
@@ -223,7 +222,6 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 
 <section class="card" aria-labelledby="s1">
   <h2 id="s1"><span class="n">1</span>Sub-meter readings</h2>
-  <p class="lede">Read both meters on the bill's end date.</p>
   <div class="home a">
     <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameA" value="Home 1" maxlength="24" aria-label="Name of home 1" title="Rename"><span class="used">Used <strong id="usedA">—</strong></span></div>
     <div class="pair">
@@ -256,7 +254,6 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
     <div class="field wide"><label for="total">Total for the bill period, with VAT (₪)</label>
       <input class="in" id="total" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="565.00">
       <small class="he" lang="he">סה"כ כולל מע"מ לתקופת חשבון</small>
-      <small>Use this line, not the final amount to pay.</small>
       <div class="msg" id="totalmsg"></div></div>
     <div class="field"><label for="fixed">Fixed payment (₪)</label>
       <input class="in" id="fixed" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="68.91">
