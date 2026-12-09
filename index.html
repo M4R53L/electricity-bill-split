@@ -94,6 +94,15 @@ h1,h2,h3{margin:0}
 .bill .note{font-size:13px;color:var(--mute);margin-top:-6px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px}
 .in[type=date]{min-width:0;-webkit-appearance:none;appearance:none}
+.bn{display:none;font-size:15px;font-weight:800}
+.multi .bn{display:block}
+.xbills{display:flex;flex-direction:column;gap:14px}
+.xbills:empty{display:none}
+.xbill{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding-top:14px;border-top:1px solid var(--hair)}
+.xhead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-6px}
+.xhead b{font-size:15px;font-weight:800}
+.addrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.sumline{font-size:14px;color:var(--body);font-weight:600}
 
 /* Result: the polarity-flipped card */
 .result{background:var(--dark);color:var(--dark-ink)}
@@ -191,6 +200,7 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
   .result h2{margin-bottom:-2px}
   .pay .amt{font-size:34px}
   .actions .btn{flex:1 1 100%}
+  .addrow{align-items:stretch}
   .hist thead{display:none}
   .hist,.hist tbody,.hist tr,.hist td{display:block;width:100%}
   .hist tr{padding:12px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
@@ -250,7 +260,8 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
 
 <section class="card" aria-labelledby="s2">
   <h2 id="s2"><span class="n">2</span>Amounts from the bill</h2>
-  <div class="bill">
+  <div class="bill" id="billgrid">
+    <b class="wide bn">Bill 1</b>
     <div class="field wide"><label for="total">Total for the bill period, with VAT (₪)</label>
       <input class="in" id="total" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="565.00">
       <div class="msg" id="totalmsg"></div></div>
@@ -259,14 +270,19 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
     <div class="field"><label for="kva">KVA payment (₪)</label>
       <input class="in" id="kva" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="12.90"><div class="msg" id="kvamsg"></div></div>
     <small class="wide note">Both before VAT, as printed on the bill.</small>
+    <div class="wide xbills" id="xbills"></div>
+    <div class="wide addrow">
+      <button class="btn soft" id="addBill" type="button">Add another bill</button>
+      <small class="sumline" id="sumline" hidden></small>
+    </div>
     <div class="wide row2">
-      <div class="field"><label for="endDate">Bill end date</label>
+      <div class="field"><label for="endDate" id="endDateL">Bill end date</label>
         <input class="in" id="endDate" type="date"><div class="msg" id="endDatemsg"></div></div>
       <div class="field"><label for="vat">VAT %</label>
         <input class="in" id="vat" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="18">
         <small class="he" lang="he">מע"מ</small><div class="msg" id="vatmsg"></div></div>
     </div>
-    <div class="field wide"><label for="billKwh">kWh on the bill, to check the readings (optional)</label>
+    <div class="field wide"><label for="billKwh" id="billKwhL">kWh on the bill, to check the readings (optional)</label>
       <input class="in" id="billKwh" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="912"><div class="msg" id="billKwhmsg"></div></div>
   </div>
 </section>
@@ -284,7 +300,7 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
   <table class="calc" id="calc" hidden><tbody>
     <tr><td>Fixed charges with VAT, split 50/50</td><td id="cFixed"></td></tr>
     <tr><td>Usage charges, split by kWh</td><td id="cUsage"></td></tr>
-    <tr><td>Total for the bill period</td><td id="cTotal"></td></tr>
+    <tr><td id="cTotalL">Total for the bill period</td><td id="cTotal"></td></tr>
   </tbody></table>
   <div class="actions">
     <button class="btn main" id="save" type="button" disabled>Save this bill</button>
@@ -310,6 +326,7 @@ dialog::backdrop{background:rgba(17,20,15,.5)}
       <li>Usage of a home = current reading − previous reading.</li>
       <li>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). Each home pays half.</li>
       <li>Usage charges = bill total − fixed charges, split by each home's share of the kWh.</li>
+      <li>Missed a reading between bills? Add each bill with Add another bill. Their amounts are added up, and the readings cover all of them.</li>
       <li>Sub-meters do not record the hour, so peak and off-peak kWh cost the same here.</li>
     </ol>
   </div>
@@ -380,6 +397,29 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var numIds=["prevA","curA","prevB","curB","total","fixed","kva","vat","billKwh"];
 function read(){var i={};numIds.forEach(function(k){i[k]=parseNum($(k).value)});return i}
 
+/* Extra bills: their amounts are added to bill 1, one set of readings covers them all */
+var XK=["total","fixed","kva"],XL={total:"total",fixed:"fixed payment",kva:"KVA payment"},xid=0;
+function xboxes(){return Array.prototype.slice.call(document.querySelectorAll(".xbill"))}
+function readX(){return xboxes().map(function(b){var n=b.dataset.x,o={n:n};XK.forEach(function(k){o[k]=parseNum($("x"+n+k).value)});return o})}
+function okN(v){return typeof v==="number"&&!isNaN(v)&&v>=0}
+function addBill(){
+  var n=++xid,box=document.createElement("div");box.className="xbill";box.dataset.x=n;
+  function fld(k,l,c){var id="x"+n+k;return '<div class="field'+c+'"><label for="'+id+'">'+l+'</label><input class="in" id="'+id+'" inputmode="decimal" enterkeyhint="next" autocomplete="off"><div class="msg" id="'+id+'msg"></div></div>'}
+  box.innerHTML='<div class="xhead"><b class="xn"></b><button class="x" type="button">Remove</button></div>'+
+    fld("total","Total for the bill period, with VAT (₪)"," wide")+fld("fixed","Fixed payment (₪)","")+fld("kva","KVA payment (₪)","");
+  $("xbills").appendChild(box);
+  XK.forEach(function(k){$("x"+n+k).addEventListener("input",render)});
+  box.querySelector(".x").addEventListener("click",function(){box.remove();multi();render();$("addBill").focus()});
+  multi();render();$("x"+n+"total").focus();
+}
+function multi(){
+  var bs=xboxes(),m=bs.length>0;
+  bs.forEach(function(b,j){b.querySelector(".xn").textContent="Bill "+(j+2);b.querySelector(".x").setAttribute("aria-label","Remove bill "+(j+2))});
+  $("billgrid").classList.toggle("multi",m);
+  $("endDateL").textContent=m?"End date of the last bill":"Bill end date";
+  $("billKwhL").textContent=m?"kWh on all the bills, added up (optional)":"kWh on the bill, to check the readings (optional)";
+}
+
 function names(){
   var a=config.nameA||DEF.nameA,b=config.nameB||DEF.nameB;
   $("whoA").textContent=a;$("whoB").textContent=b;$("pkNA").textContent=a;$("pkNB").textContent=b;
@@ -389,7 +429,21 @@ function names(){
 }
 
 function render(){
-  var i=read(),r=compute(i);last=r.ok?{i:i,r:r}:null;
+  var i=read(),xs=readX(),xmiss=[],xbad=false,s=i;
+  xs.forEach(function(x,j){XK.forEach(function(k){
+    var v=x[k],id="x"+x.n+k,m="";
+    if(v===null)xmiss.push(XL[k]+" of bill "+(j+2));else if(isNaN(v))m="Use digits only, for example 312.40.";else if(v<0)m="Enter 0 or more.";
+    if(m)xbad=true;$(id+"msg").textContent=m;$(id).classList.toggle("bad",!!m);
+  })});
+  var xok=xs.length&&!xmiss.length&&!xbad&&okN(i.total)&&okN(i.fixed)&&okN(i.kva);
+  if(xok){s=Object.assign({},i);XK.forEach(function(k){s[k]=r2(xs.reduce(function(a,x){return a+x[k]},i[k]))})}
+  var r=compute(s);
+  if(xs.length&&(xmiss.length||xbad)){r.ok=false;r.missing=r.missing.concat(xmiss);if(xbad)r.err._x=1}
+  var parts=[{total:i.total,fixed:i.fixed,kva:i.kva}].concat(xs.map(function(x){return{total:x.total,fixed:x.fixed,kva:x.kva}}));
+  last=r.ok?{i:s,r:r,parts:parts}:null;
+  var sl=$("sumline");sl.hidden=!xok;
+  if(xok)sl.textContent=parts.length+" bills added up: "+fmtMoney(s.total)+" ₪ total, "+fmtMoney(s.fixed)+" ₪ fixed, "+fmtMoney(s.kva)+" ₪ KVA.";
+  $("cTotalL").textContent=xs.length?"Total for the "+parts.length+" bills":"Total for the bill period";
   numIds.concat(["endDate"]).forEach(function(k){var m=r.err[k]||"";$(k+"msg").textContent=m;$(k).classList.toggle("bad",!!m)});
   $("usedA").textContent=r.useA===undefined?"—":fmtKwh(r.useA)+" kWh";
   $("usedB").textContent=r.useB===undefined?"—":fmtKwh(r.useB)+" kWh";
@@ -436,7 +490,7 @@ function renderBills(){
     var tr=document.createElement("tr");
     function td(t,c,l){var e=document.createElement("td");e.textContent=t;if(c)e.className=c;if(l)e.setAttribute("data-l",l);tr.appendChild(e);return e}
     var na=b.nameA||config.nameA,nb=b.nameB||config.nameB;
-    td(fmtDate(b.endDate));
+    td(fmtDate(b.endDate)+(b.bills>1?" ("+b.bills+" bills)":""));
     td(fmtKwh((b.curA||0)-(b.prevA||0))+" kWh","ca",na+" used");td(fmtMoney(b.payA||0)+" ₪","ca",na+" pays");
     td(fmtKwh((b.curB||0)-(b.prevB||0))+" kWh","cb",nb+" used");td(fmtMoney(b.payB||0)+" ₪","cb",nb+" pays");
     td(fmtMoney(b.total||0)+" ₪","","Total");
@@ -465,11 +519,12 @@ function saveBill(){
   var d=$("endDate").value;
   if(!d){$("endDatemsg").textContent="Enter the bill end date before you save.";$("endDate").classList.add("bad");$("endDate").focus();return}
   var i=last.i,r=last.r;
-  var rec={endDate:d,prevA:i.prevA,curA:i.curA,prevB:i.prevB,curB:i.curB,total:i.total,fixed:i.fixed,kva:i.kva,vat:i.vat,billKwh:i.billKwh,payA:r.payA,payB:r.payB,nameA:config.nameA,nameB:config.nameB,savedAt:new Date().toISOString()};
+  var rec={endDate:d,prevA:i.prevA,curA:i.curA,prevB:i.prevB,curB:i.curB,total:i.total,fixed:i.fixed,kva:i.kva,vat:i.vat,billKwh:i.billKwh,payA:r.payA,payB:r.payB,bills:last.parts.length,parts:last.parts,nameA:config.nameA,nameB:config.nameB,savedAt:new Date().toISOString()};
   var id=d+"-"+Date.now().toString(36);
   function done(){
     ["curA","curB","total","fixed","kva","billKwh","endDate"].forEach(function(k){$(k).value=""});
     ["prevA","prevB"].forEach(function(k){$(k).dataset.auto="1";$(k).value=""});
+    xboxes().forEach(function(b){b.remove()});multi();
     status("Saved the bill to "+fmtDate(d)+".");prefill();
   }
   if(db){
@@ -488,7 +543,8 @@ function saveBill(){
 function copyText(){
   if(!last)return;
   var i=last.i,r=last.r,d=$("endDate").value;
-  var t="Electricity bill"+(d?" to "+fmtDate(d):"")+"\nTotal: "+fmtMoney(r.total)+" ₪\n"+
+  var nb=last.parts.length;
+  var t="Electricity "+(nb>1?nb+" bills":"bill")+(d?" to "+fmtDate(d):"")+"\nTotal: "+fmtMoney(r.total)+" ₪\n"+
     config.nameA+": "+fmtKwh(r.useA)+" kWh ("+pct(r.shareA)+") = "+fmtMoney(r.payA)+" ₪\n"+
     config.nameB+": "+fmtKwh(r.useB)+" kWh ("+pct(r.shareB)+") = "+fmtMoney(r.payB)+" ₪\n"+
     "Fixed charges "+fmtMoney(r.fixedVat)+" ₪ split 50/50. Usage charges "+fmtMoney(r.usagePart)+" ₪ split by kWh.\n"+
@@ -509,6 +565,7 @@ $("endDate").addEventListener("input",function(){$("endDatemsg").textContent="";
   $(k).addEventListener("change",function(){config[k]=$(k).value.trim()||DEF[k];names();saveConfig()});
 });
 $("save").addEventListener("click",saveBill);
+$("addBill").addEventListener("click",addBill);
 $("copy").addEventListener("click",copyText);
 $("openBills").addEventListener("click",function(){$("billsDlg").showModal()});
 $("openHow").addEventListener("click",function(){$("howDlg").showModal()});
