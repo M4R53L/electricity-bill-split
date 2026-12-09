@@ -2,150 +2,199 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Electricity Bill Split</title>
+<meta name="description" content="Split one Israeli electricity bill between two homes on one main meter: fixed charges half each, usage by sub-meter kWh.">
+<meta name="theme-color" content="#e8ebe4">
 <meta name="claude:search" content="A calculator that splits one electricity bill between two houses that share a main meter. You enter the previous and current reading of each sub-meter and three amounts from the bill. It shows what each house pays: usage by kWh share, fixed charges half each. It keeps a list of saved bills. Also called a sub-meter bill splitter or shared electricity calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500&family=Rubik:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* One screen: readings, bill amounts, result side by side. Saved bills and the method open in dialogs. */
+/* System adapted from the Wise DESIGN.md (awesome-design-md): sage canvas, white 24px cards with no
+   borders, ink-bordered inputs, pill buttons, one accent kept for the main action, a polarity-flipped
+   result card. Our own colours: electric yellow for the action, teal and raspberry for the two homes. */
 :root{
-  --paper:#e9edf2;--surface:#fff;--ink:#1b2430;--muted:#5a6573;--line:#d3d9e1;--lcd:#eef2f8;
-  --a:#2f5bd3;--b:#9a6400;--a-bar:#2f5bd3;--b-bar:#e0a100;
-  --panel:#1b2430;--panel-ink:#f3f5f8;--panel-muted:#a9b3c1;--panel-line:#34415a;--pa:#9db8ff;--pb:#ffc54d;
-  --err:#b3261e;--warn:#7d5200;--warn-bg:#fbf0d3;
-  --sans:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"Chivo Mono",ui-monospace,Menlo,Consolas,monospace}
+  --canvas:#e8ebe4;--card:#fff;--ink:#11140f;--body:#454a43;--mute:#6f756c;--hair:#d6dbd2;--field:#f4f6f1;
+  --act:#ffd43b;--act-ink:#11140f;--act-hover:#ffe175;
+  --a:#0f7480;--b:#c0265a;--a-soft:#dff1f1;--b-soft:#fbe4ec;
+  --dark:#11140f;--dark-ink:#f3f5ef;--dark-mute:#a9b0a4;--dark-line:#2c3229;--da:#5fd0d8;--db:#ff7aa6;
+  --err:#c62828;--warn-bg:#fff4cc;--warn-ink:#5a4300;
+  --r-card:24px;--r-in:12px;--r-pill:999px;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
-  --paper:#11161c;--surface:#19202a;--ink:#e7ecf2;--muted:#98a3b1;--line:#2c3644;--lcd:#111821;
-  --a:#8eaaff;--b:#f2b63e;--a-bar:#6f8ff0;--b-bar:#e0a100;
-  --panel:#243044;--panel-line:#3a4862;
-  --err:#ff8a80;--warn:#f2c35a;--warn-bg:#33290f}}
+  --canvas:#0f110e;--card:#1a1d18;--ink:#eef1ea;--body:#c3c9bd;--mute:#949b8f;--hair:#30352d;--field:#141712;
+  --a:#5fd0d8;--b:#ff7aa6;--a-soft:#15302f;--b-soft:#3a1824;
+  --dark:#262b23;--dark-line:#3a4136;
+  --err:#ff8a80;--warn-bg:#3a3110;--warn-ink:#ffe08a}}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:400 15px/1.4 var(--sans)}
+body{background:var(--canvas);color:var(--ink);font:400 16px/1.5 var(--sans);font-feature-settings:"tnum";-webkit-text-size-adjust:100%}
 input,button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-h1,h2{margin:0;font-weight:600}
+h1,h2,h3{margin:0}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.app{max-width:1320px;margin:0 auto;padding:14px 20px;display:flex;flex-direction:column;gap:12px}
+.app{max-width:1280px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px}
 
 /* Header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.top h1{font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.top h1 svg{flex:none}
-.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.top nav{display:flex;gap:8px}
-.link{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;cursor:pointer}
-.link:hover{border-color:var(--muted)}
-.count{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:12.5px;text-align:center}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.top h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.top p{margin:6px 0 0;color:var(--body);font-size:15px;max-width:60ch}
+
+/* Buttons: one pair, pill-shaped, 48px tall; they step on hover and press on click */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r-pill);border:0;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.main{background:var(--act);color:var(--act-ink)}
+.btn.main:hover:not(:disabled){background:var(--act-hover)}
+.btn.soft{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-pill);background:var(--ink);color:var(--card);font-size:13px;font-weight:700}
 
 /* Columns */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr);gap:14px;align-items:stretch}
-.col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.col h2{font-size:16px;display:flex;align-items:center;gap:9px}
-.col h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:600}
-.lede{margin:-6px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--card);border-radius:var(--r-card);padding:20px 22px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:18px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+.card h2 .n{color:var(--mute);font-weight:700}
+.lede{margin:-8px 0 0;color:var(--body);font-size:14px}
 
 /* Fields */
-.field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.field label{font-size:13.5px;font-weight:500}
-.field small{font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:14px;font-weight:600}
+.field small{font-size:13px;color:var(--mute);line-height:1.35}
 .field small.he{direction:rtl;text-align:left;unicode-bidi:plaintext}
-.field .msg{font-size:12.5px;color:var(--err)}
-.field .msg:empty{display:none}
-.in{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:var(--surface);font-variant-numeric:tabular-nums;min-height:38px}
+.msg{font-size:13px;color:var(--err);font-weight:600}
+.msg:empty{display:none}
+.in{width:100%;min-height:48px;border:1.5px solid var(--hair);border-radius:var(--r-in);padding:10px 14px;background:var(--field);font-size:17px;font-weight:600;transition:border-color .15s ease,background-color .15s ease}
+.in:hover{border-color:var(--mute)}
+.in:focus{border-color:var(--ink);background:var(--card);outline:none}
+.in:focus-visible{box-shadow:0 0 0 3px var(--act)}
 .in.bad{border-color:var(--err)}
-.in::placeholder{color:var(--muted);opacity:.6}
+.in::placeholder{color:var(--mute);opacity:.55;font-weight:500}
 
-/* Meters */
-.house{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--lcd);border-left:4px solid var(--hc)}
-.house.a{--hc:var(--a-bar)} .house.b{--hc:var(--b-bar)}
-.hhead{display:flex;align-items:center;gap:10px}
-.name{flex:1;min-width:0;border:0;border-bottom:1px dashed transparent;background:transparent;font-weight:600;font-size:16px;padding:1px 0}
-.name:hover,.name:focus{border-bottom-color:var(--muted)}
-.used{font-size:13px;color:var(--muted);white-space:nowrap}
-.used strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+/* Homes */
+.home{border-radius:16px;padding:14px;background:var(--hs);display:flex;flex-direction:column;gap:10px}
+.home.a{--hs:var(--a-soft);--hc:var(--a)} .home.b{--hs:var(--b-soft);--hc:var(--b)}
+.hhead{display:flex;align-items:center;gap:10px;min-height:28px}
+.chip{width:12px;height:12px;border-radius:4px;background:var(--hc);flex:none}
+.name{flex:1;min-width:0;border:0;border-bottom:1.5px dashed transparent;background:transparent;font-weight:800;font-size:17px;padding:2px 0}
+.name:hover,.name:focus{border-bottom-color:var(--hc);outline:none}
+.used{font-size:14px;color:var(--body);white-space:nowrap}
+.used strong{color:var(--hc);font-weight:800}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.src{font-size:12px;color:var(--muted)}
-.in.lcd{font:500 19px var(--mono);letter-spacing:.03em;text-align:right;background:var(--surface)}
+.home .in{background:var(--card);border-color:transparent;text-align:right;font-size:19px;font-weight:700}
+.home .in:hover{border-color:var(--hc)}
+.home .in:focus{border-color:var(--hc)}
+.src{font-size:13px;color:var(--body)}
 
 /* Bill */
-.bill{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.bill{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
 .bill .wide{grid-column:1/-1}
 
-/* Result panel */
-.result{background:var(--panel);color:var(--panel-ink);border-color:var(--panel)}
-.result .muted,.result .sub,.result .barcap,.result .hint,.result .note{color:var(--panel-muted)}
-.pay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Result: the polarity-flipped card */
+.result{background:var(--dark);color:var(--dark-ink)}
+.result h2 .n{color:var(--dark-mute)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pay>div{min-width:0}
-.pay .who{font-weight:500;font-size:14px;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
-.pay .who::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--hc);flex:none}
-.pay .a{--hc:var(--pa)} .pay .b{--hc:var(--pb)}
-.pay .amt{font:600 38px/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;margin-top:2px}
-.pay .amt small{font-size:.55em;font-weight:500;margin-left:4px;color:var(--panel-muted)}
-.pay .sub{font-size:13px;font-variant-numeric:tabular-nums}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel-line);gap:2px}
-.bar i{display:block;height:100%;transition:width .35s ease}
-.bar .a{background:var(--pa)} .bar .b{background:var(--pb)}
-.barcap{display:flex;justify-content:space-between;font-size:12.5px;margin-top:-6px;font-variant-numeric:tabular-nums}
-.hint{margin:0;font-size:14px}
-.warn{background:var(--warn-bg);color:var(--warn);border-radius:7px;padding:8px 10px;font-size:13px}
+.pay .who{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.pay .a{--hc:var(--da)} .pay .b{--hc:var(--db)}
+.pay .amt{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.035em;margin-top:4px;overflow-wrap:anywhere}
+.pay .amt small{font-size:.5em;font-weight:700;margin-left:5px;color:var(--dark-mute);letter-spacing:0}
+.pay .sub{font-size:14px;color:var(--dark-mute)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--dark-line);gap:3px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .4s ease}
+.bar .a{background:var(--da)} .bar .b{background:var(--db)}
+.barcap{display:flex;justify-content:space-between;font-size:13px;color:var(--dark-mute);margin-top:-6px}
+.hint{margin:0;color:var(--dark-mute);font-size:15px}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
 #warns:empty{display:none}
-.calc{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.calc td{padding:6px 0;border-top:1px solid var(--panel-line)}
-.calc td+td{text-align:right;font-weight:500;white-space:nowrap}
-.calc tr:last-child td{font-weight:600}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
-.btn{border:1px solid var(--panel-ink);background:var(--panel-ink);color:var(--panel);border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--panel-ink);border-color:var(--panel-line)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.result :focus-visible{outline-color:var(--pb)}
-.note{font-size:13px;color:var(--muted)}
+.calc{width:100%;border-collapse:collapse;font-size:14px}
+.calc td{padding:9px 0;border-top:1px solid var(--dark-line);color:var(--dark-mute)}
+.calc td+td{text-align:right;white-space:nowrap;color:var(--dark-ink);font-weight:700}
+.calc tr:last-child td{color:var(--dark-ink);font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:4px}
+.result .btn.soft{background:transparent;color:var(--dark-ink);box-shadow:inset 0 0 0 1.5px var(--dark-line)}
+.result .btn.soft:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--dark-ink)}
+.result :focus-visible{outline-color:var(--act)}
+#status{margin:0;font-size:14px;color:var(--dark-mute)}
 #status:empty{display:none}
-#status{flex-basis:100%}
-#copybox{width:100%;min-height:96px;border:1px solid var(--panel-line);border-radius:7px;padding:8px;background:transparent;color:var(--panel-ink);font:12.5px/1.4 var(--mono)}
+#copybox{width:100%;min-height:110px;border:1.5px solid var(--dark-line);border-radius:var(--r-in);padding:10px;background:transparent;color:var(--dark-ink);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
 
-/* Dialogs */
-dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--surface);color:var(--ink);width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
-dialog::backdrop{background:rgba(17,22,28,.45)}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
-.dhead h2{font-size:17px}
-.dbody{padding:14px 18px 18px}
-.x{border:1px solid var(--line);background:transparent;border-radius:7px;padding:4px 12px;cursor:pointer;font-size:14px}
-.scroll{overflow-x:auto}
-.hist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:520px}
-.hist th,.hist td{padding:7px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-.hist th{border-top:0;font-weight:500;color:var(--muted);font-size:13px}
-.hist th:first-child,.hist td:first-child{text-align:left;padding-left:0}
-.hist .ca{color:var(--a)} .hist .cb{color:var(--b)}
-.del{border:1px solid var(--line);background:transparent;border-radius:6px;padding:3px 8px;font-size:12.5px;cursor:pointer}
-.del.sure{border-color:var(--err);color:var(--err)}
-.empty{color:var(--muted);margin:0}
-.how{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.how h3{margin:0 0 4px;font-size:13.5px;font-weight:600;color:var(--ink)}
-.how ol{margin:0;padding-left:18px}
-.how li{margin:3px 0}
+/* How it works */
+.how{width:min(560px,calc(100vw - 24px))}
+.how ol{margin:0;padding-left:20px;color:var(--body);max-width:60ch}
+.how li{margin:8px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
 
-/* Laptop and desktop: everything fits in one screen */
-@media (min-width:1001px) and (min-height:600px){
+/* Phone bar: both amounts stay in view while typing */
+.peek{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:12px;background:var(--dark);color:var(--dark-ink);border-radius:20px;padding:10px 10px 10px 16px;text-decoration:none;box-shadow:0 8px 24px rgba(17,20,15,.25)}
+.peek.on{display:flex}
+.peek .pv{display:flex;flex-direction:column;min-width:0;flex:1}
+.peek .pv span{font-size:12px;color:var(--dark-mute);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek .pv b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.peek .chip{width:9px;height:9px;border-radius:3px}
+.peek .go{min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+
+/* Saved bills dialog */
+dialog{border:0;border-radius:var(--r-card);padding:0;background:var(--card);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px rgba(17,20,15,.3)}
+dialog::backdrop{background:rgba(17,20,15,.5)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 10px;position:sticky;top:0;background:var(--card);z-index:1}
+.dhead h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dbody{padding:0 22px 22px}
+.x{min-height:44px;min-width:44px;border:0;border-radius:var(--r-pill);background:var(--field);cursor:pointer;font-weight:700;padding:0 16px}
+.where{margin:0 0 14px;color:var(--body);font-size:14px}
+.empty{color:var(--body);margin:0;padding:20px;background:var(--field);border-radius:16px}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist th,.hist td{padding:10px 8px;border-top:1px solid var(--hair);text-align:right;white-space:nowrap}
+.hist th{border-top:0;font-weight:600;color:var(--mute);font-size:13px}
+.hist th:first-child,.hist td:first-child{text-align:left;padding-left:0;font-weight:700}
+.hist .ca{color:var(--a);font-weight:700} .hist .cb{color:var(--b);font-weight:700}
+.del{min-height:36px;border:0;background:var(--field);border-radius:var(--r-pill);padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
+.del.sure{background:var(--err);color:#fff}
+
+/* Laptop and desktop: everything on one screen */
+@media (min-width:1001px) and (min-height:620px){
   body{height:100dvh;overflow:hidden}
   .app{height:100dvh}
   .grid{flex:1;min-height:0}
-  .col{overflow:auto}
+  .card{overflow:auto}
+}
+@media (min-width:1001px) and (max-height:760px){
+  .app{padding-top:14px;padding-bottom:16px;gap:12px}
+  .top h1{font-size:24px}
+  .top p{margin-top:3px}
+  .card{padding:16px 20px;gap:11px}
+  .home{padding:12px;gap:8px}
+  .bill{gap:9px 12px}
+  .in{min-height:44px;padding:8px 12px}
 }
 @media (max-width:1000px){
   .grid{grid-template-columns:1fr 1fr}
   .result{grid-column:1/-1}
 }
+/* Phone */
 @media (max-width:640px){
-  .app{padding:12px}
-  .grid{grid-template-columns:1fr}
-  .top nav{width:100%}
-  .pay .amt{font-size:30px}
+  .app{padding:16px 12px 104px;gap:12px}
+  .top h1{font-size:24px}
+  .tools{width:100%}
+  .tools .btn{flex:1;padding:0 12px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:18px 16px;border-radius:20px}
+  .pay .amt{font-size:34px}
+  .actions .btn{flex:1 1 100%}
+  .hist thead{display:none}
+  .hist,.hist tbody,.hist tr,.hist td{display:block;width:100%}
+  .hist tr{padding:12px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .hist td{border:0;padding:0;text-align:left;white-space:normal}
+  .hist td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}
+  .hist td:first-child{grid-column:1/-1;font-size:16px}
+  .hist td:last-child{grid-column:1/-1}
+  .dhead{padding:16px 16px 8px}
+  .dbody{padding:0 16px 16px}
 }
-@media (max-width:340px){.pair,.bill{grid-template-columns:1fr}}
+@media (min-width:641px){.peek{display:none!important}}
+@media (max-width:300px){.pair,.bill{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -153,83 +202,76 @@ dialog::backdrop{background:rgba(17,22,28,.45)}
 
 <header class="top">
   <div>
-    <h1><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="var(--b-bar)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>Electricity bill split</h1>
-    <p>One main meter, two homes. Fill in both sub-meters and three amounts from the bill.</p>
+    <h1>Electricity bill split for two homes</h1>
+    <p>One main meter, two sub-meters. Fixed charges are split 50/50, usage by each home's kWh.</p>
   </div>
-  <nav>
-    <button class="link" id="openBills" type="button">Saved bills<span class="count" id="billCount">0</span></button>
-  </nav>
+  <div class="tools">
+    <button class="btn soft" id="openHow" type="button">How the split works</button>
+    <button class="btn soft" id="openBills" type="button">Saved bills <span class="count" id="billCount">0</span></button>
+  </div>
 </header>
 
 <main class="grid">
 
-<section class="col meters" aria-labelledby="s1">
-  <h2 id="s1"><b>1</b>Sub-meter readings</h2>
+<section class="card" aria-labelledby="s1">
+  <h2 id="s1"><span class="n">1</span>Sub-meter readings</h2>
   <p class="lede">Read both meters on the bill's end date.</p>
-  <div class="house a">
-    <div class="hhead"><input class="name" id="nameA" value="Home 1" maxlength="24" aria-label="Name of home 1" title="Click to rename"><span class="used">Used <strong id="usedA">—</strong></span></div>
+  <div class="home a">
+    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameA" value="Home 1" maxlength="24" aria-label="Name of home 1" title="Rename"><span class="used">Used <strong id="usedA">—</strong></span></div>
     <div class="pair">
-      <div class="field"><label for="prevA">Previous (kWh)</label>
-        <input class="in lcd" id="prevA" inputmode="decimal" autocomplete="off" placeholder="0.0">
+      <div class="field"><label for="prevA">Previous kWh</label>
+        <input class="in" id="prevA" inputmode="decimal" autocomplete="off" placeholder="0.0">
         <div class="msg" id="prevAmsg"></div></div>
-      <div class="field"><label for="curA">Current (kWh)</label>
-        <input class="in lcd" id="curA" inputmode="decimal" autocomplete="off" placeholder="0.0">
+      <div class="field"><label for="curA">Current kWh</label>
+        <input class="in" id="curA" inputmode="decimal" autocomplete="off" placeholder="0.0">
         <div class="msg" id="curAmsg"></div></div>
     </div>
     <small class="src" id="prevAsrc">Reading on the last bill's end date.</small>
   </div>
-  <div class="house b">
-    <div class="hhead"><input class="name" id="nameB" value="Home 2" maxlength="24" aria-label="Name of home 2" title="Click to rename"><span class="used">Used <strong id="usedB">—</strong></span></div>
+  <div class="home b">
+    <div class="hhead"><span class="chip" aria-hidden="true"></span><input class="name" id="nameB" value="Home 2" maxlength="24" aria-label="Name of home 2" title="Rename"><span class="used">Used <strong id="usedB">—</strong></span></div>
     <div class="pair">
-      <div class="field"><label for="prevB">Previous (kWh)</label>
-        <input class="in lcd" id="prevB" inputmode="decimal" autocomplete="off" placeholder="0.0">
+      <div class="field"><label for="prevB">Previous kWh</label>
+        <input class="in" id="prevB" inputmode="decimal" autocomplete="off" placeholder="0.0">
         <div class="msg" id="prevBmsg"></div></div>
-      <div class="field"><label for="curB">Current (kWh)</label>
-        <input class="in lcd" id="curB" inputmode="decimal" autocomplete="off" placeholder="0.0">
+      <div class="field"><label for="curB">Current kWh</label>
+        <input class="in" id="curB" inputmode="decimal" autocomplete="off" placeholder="0.0">
         <div class="msg" id="curBmsg"></div></div>
     </div>
     <small class="src" id="prevBsrc">Reading on the last bill's end date.</small>
   </div>
-  <div class="how" aria-labelledby="s5">
-    <h3 id="s5">How the split works</h3>
-    <ol>
-      <li>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). Each home pays half.</li>
-      <li>Usage charges = bill total − fixed charges. Each home pays its share of the kWh used.</li>
-      <li>The sub-meters do not record the hour, so peak and off-peak hours cost the same here.</li>
-    </ol>
-  </div>
 </section>
 
-<section class="col" aria-labelledby="s2">
-  <h2 id="s2"><b>2</b>Amounts from the bill</h2>
+<section class="card" aria-labelledby="s2">
+  <h2 id="s2"><span class="n">2</span>Amounts from the bill</h2>
   <div class="bill">
     <div class="field wide"><label for="total">Total for the bill period, with VAT (₪)</label>
       <input class="in" id="total" inputmode="decimal" autocomplete="off" placeholder="565.00">
       <small class="he" lang="he">סה"כ כולל מע"מ לתקופת חשבון</small>
-      <small>Not the final amount to pay. That one can include earlier credits or debts.</small>
+      <small>Not the amount to pay, which can include earlier credits or debts.</small>
       <div class="msg" id="totalmsg"></div></div>
-    <div class="field"><label for="fixed">Fixed payment, no VAT (₪)</label>
+    <div class="field"><label for="fixed">Fixed payment, no VAT</label>
       <input class="in" id="fixed" inputmode="decimal" autocomplete="off" placeholder="68.91">
       <small class="he" lang="he">תשלום קבוע</small><div class="msg" id="fixedmsg"></div></div>
-    <div class="field"><label for="kva">KVA payment, no VAT (₪)</label>
+    <div class="field"><label for="kva">KVA payment, no VAT</label>
       <input class="in" id="kva" inputmode="decimal" autocomplete="off" placeholder="12.90">
       <small class="he" lang="he">תשלום בגין הספק (KVA)</small><div class="msg" id="kvamsg"></div></div>
     <div class="field"><label for="endDate">Bill end date</label>
-      <input class="in" id="endDate" type="date"><small>Last day of the bill period.</small><div class="msg" id="endDatemsg"></div></div>
-    <div class="field"><label for="vat">VAT (%)</label>
+      <input class="in" id="endDate" type="date"><div class="msg" id="endDatemsg"></div></div>
+    <div class="field"><label for="vat">VAT %</label>
       <input class="in" id="vat" inputmode="decimal" autocomplete="off" value="18">
       <small class="he" lang="he">מע"מ</small><div class="msg" id="vatmsg"></div></div>
-    <div class="field wide"><label for="billKwh">kWh charged on the bill (optional check)</label>
+    <div class="field wide"><label for="billKwh">kWh on the bill, to check the readings (optional)</label>
       <input class="in" id="billKwh" inputmode="decimal" autocomplete="off" placeholder="912">
       <small class="he" lang="he">חיוב בגין צריכה - סה"כ קוט"ש</small><div class="msg" id="billKwhmsg"></div></div>
   </div>
 </section>
 
-<section class="col result" aria-labelledby="s3" aria-live="polite">
-  <h2 id="s3"><b>3</b>Each home pays</h2>
+<section class="card result" id="result" aria-labelledby="s3" aria-live="polite">
+  <h2 id="s3"><span class="n">3</span>Each home pays</h2>
   <div class="pay">
-    <div class="a"><div class="who" id="whoA">Home 1</div><div class="amt" id="payA">—</div><div class="sub" id="subA">&nbsp;</div></div>
-    <div class="b"><div class="who" id="whoB">Home 2</div><div class="amt" id="payB">—</div><div class="sub" id="subB">&nbsp;</div></div>
+    <div class="a"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoA">Home 1</span></div><div class="amt" id="payA">—</div><div class="sub" id="subA">&nbsp;</div></div>
+    <div class="b"><div class="who"><span class="chip" aria-hidden="true"></span><span id="whoB">Home 2</span></div><div class="amt" id="payB">—</div><div class="sub" id="subB">&nbsp;</div></div>
   </div>
   <div class="bar" aria-hidden="true"><i class="a" id="barA" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
   <div class="barcap"><span id="capA">—</span><span>share of kWh</span><span id="capB">—</span></div>
@@ -237,31 +279,48 @@ dialog::backdrop{background:rgba(17,22,28,.45)}
   <div id="warns"></div>
   <table class="calc" id="calc" hidden><tbody>
     <tr><td>Fixed charges with VAT, split 50/50</td><td id="cFixed"></td></tr>
-    <tr><td>Usage charges, split by kWh share</td><td id="cUsage"></td></tr>
+    <tr><td>Usage charges, split by kWh</td><td id="cUsage"></td></tr>
     <tr><td>Total for the bill period</td><td id="cTotal"></td></tr>
   </tbody></table>
   <div class="actions">
-    <button class="btn" id="save" type="button" disabled>Save this bill</button>
-    <button class="btn ghost" id="copy" type="button" disabled>Copy result as text</button>
-    <span class="note" id="status"></span>
+    <button class="btn main" id="save" type="button" disabled>Save this bill</button>
+    <button class="btn soft" id="copy" type="button" disabled>Copy the result</button>
   </div>
+  <p id="status"></p>
   <textarea id="copybox" hidden readonly aria-label="Result text to copy"></textarea>
 </section>
 
 </main>
 </div>
 
-<dialog id="billsDlg" aria-labelledby="s4">
-  <div class="dhead"><h2 id="s4">Saved bills</h2><button class="x" type="button" data-close>Close</button></div>
+<a class="peek" id="peek" href="#result" aria-label="See the full result">
+  <span class="pv"><span><i class="chip" style="background:var(--da)"></i><span id="pkNA">Home 1</span></span><b id="pkA">—</b></span>
+  <span class="pv"><span><i class="chip" style="background:var(--db)"></i><span id="pkNB">Home 2</span></span><b id="pkB">—</b></span>
+  <span class="go">Details</span>
+</a>
+
+<dialog id="howDlg" class="how" aria-labelledby="s5">
+  <div class="dhead"><h2 id="s5">How the split works</h2><button class="x" type="button" data-close>Close</button></div>
   <div class="dbody">
-    <p class="note" id="where" style="margin:0 0 12px">Saved on this device only.</p>
-    <p class="empty" id="empty">No saved bills yet. A saved bill fills in the previous readings next time.</p>
-    <div class="scroll"><table class="hist" id="hist" hidden><thead><tr>
-      <th>Bill to</th><th id="hA1">Home 1 kWh</th><th id="hA2">Home 1 ₪</th><th id="hB1">Home 2 kWh</th><th id="hB2">Home 2 ₪</th><th>Total ₪</th><th></th>
-    </tr></thead><tbody id="rows"></tbody></table></div>
+    <ol>
+      <li>Usage of a home = current reading − previous reading.</li>
+      <li>Fixed charges = (fixed payment + KVA payment) × (1 + VAT). Each home pays half.</li>
+      <li>Usage charges = bill total − fixed charges, split by each home's share of the kWh.</li>
+      <li>Sub-meters do not record the hour, so peak and off-peak kWh cost the same here.</li>
+    </ol>
   </div>
 </dialog>
 
+<dialog id="billsDlg" aria-labelledby="s4">
+  <div class="dhead"><h2 id="s4">Saved bills</h2><button class="x" type="button" data-close>Close</button></div>
+  <div class="dbody">
+    <p class="where" id="where">Saved on this device only.</p>
+    <p class="empty" id="empty">No saved bills yet. Save a bill and its readings fill in the previous readings next time.</p>
+    <table class="hist" id="hist" hidden><thead><tr>
+      <th>Bill to</th><th id="hA1">Home 1 kWh</th><th id="hA2">Home 1 ₪</th><th id="hB1">Home 2 kWh</th><th id="hB2">Home 2 ₪</th><th>Total</th><th></th>
+    </tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</dialog>
 
 <script>
 (function(){
@@ -319,7 +378,7 @@ function read(){var i={};numIds.forEach(function(k){i[k]=parseNum($(k).value)});
 
 function names(){
   var a=config.nameA||DEF.nameA,b=config.nameB||DEF.nameB;
-  $("whoA").textContent=a;$("whoB").textContent=b;
+  $("whoA").textContent=a;$("whoB").textContent=b;$("pkNA").textContent=a;$("pkNB").textContent=b;
   $("hA1").textContent=a+" kWh";$("hA2").textContent=a+" ₪";$("hB1").textContent=b+" kWh";$("hB2").textContent=b+" ₪";
   if(document.activeElement!==$("nameA"))$("nameA").value=a;
   if(document.activeElement!==$("nameB"))$("nameB").value=b;
@@ -345,6 +404,7 @@ function render(){
     $("calc").hidden=true;$("hint").hidden=false;
     $("hint").textContent=Object.keys(r.err).length?"Fix the fields marked in red.":"Still needed: "+r.missing.join(", ")+".";
   }
+  $("pkA").textContent=r.ok?fmtMoney(r.payA)+" ₪":"—";$("pkB").textContent=r.ok?fmtMoney(r.payB)+" ₪":"—";peek();
   $("copy").disabled=!r.ok;
   $("save").disabled=!r.ok||canWrite===false;
 }
@@ -370,11 +430,12 @@ function renderBills(){
   $("hist").hidden=!s.length;$("empty").hidden=!!s.length;
   s.forEach(function(b){
     var tr=document.createElement("tr");
-    function td(t,c){var e=document.createElement("td");e.textContent=t;if(c)e.className=c;tr.appendChild(e);return e}
+    function td(t,c,l){var e=document.createElement("td");e.textContent=t;if(c)e.className=c;if(l)e.setAttribute("data-l",l);tr.appendChild(e);return e}
+    var na=b.nameA||config.nameA,nb=b.nameB||config.nameB;
     td(fmtDate(b.endDate));
-    td(fmtKwh((b.curA||0)-(b.prevA||0)),"ca");td(fmtMoney(b.payA||0),"ca");
-    td(fmtKwh((b.curB||0)-(b.prevB||0)),"cb");td(fmtMoney(b.payB||0),"cb");
-    td(fmtMoney(b.total||0));
+    td(fmtKwh((b.curA||0)-(b.prevA||0))+" kWh","ca",na+" used");td(fmtMoney(b.payA||0)+" ₪","ca",na+" pays");
+    td(fmtKwh((b.curB||0)-(b.prevB||0))+" kWh","cb",nb+" used");td(fmtMoney(b.payB||0)+" ₪","cb",nb+" pays");
+    td(fmtMoney(b.total||0)+" ₪","","Total");
     var c=td("");
     if(canWrite!==false){
       var bt=document.createElement("button");bt.type="button";bt.className="del";bt.textContent="Delete";
@@ -446,12 +507,16 @@ $("endDate").addEventListener("input",function(){$("endDatemsg").textContent="";
 $("save").addEventListener("click",saveBill);
 $("copy").addEventListener("click",copyText);
 $("openBills").addEventListener("click",function(){$("billsDlg").showModal()});
+$("openHow").addEventListener("click",function(){$("howDlg").showModal()});
 Array.prototype.forEach.call(document.querySelectorAll("dialog"),function(d){
   d.addEventListener("click",function(e){if(e.target===d||e.target.hasAttribute("data-close"))d.close()});
 });
 
 var lc=lsGet(LS_C);if(lc&&typeof lc==="object")config=Object.assign({},DEF,lc);
 var lb=lsGet(LS_B);if(Array.isArray(lb))bills=lb;
+var resultSeen=false;
+function peek(){$("peek").classList.toggle("on",!!last&&!resultSeen)}
+if("IntersectionObserver" in window){new IntersectionObserver(function(e){resultSeen=e[0].isIntersecting;peek()},{threshold:.25}).observe($("result"))}
 names();renderBills();prefill();
 
 var tries=0;
